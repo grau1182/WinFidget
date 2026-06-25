@@ -705,13 +705,47 @@ if (TAURI) {
     } catch (_) {}
   }
 
+  // A generous hover pad keeps detection stable while the ball jiggles, and a
+  // time-based grace period stops the rapid ignore on/off toggling that makes
+  // Windows' compositor flicker the transparent overlay.
+  const HOVER_PAD = 16;
+  const INTERACTIVE_GRACE = 180; // ms to stay interactive after last contact
+  let interactiveUntil = 0;
+
   function isInteractive(cx, cy) {
     if (config.zen) return true;
     if (draggingRef || draggingAnchor) return true;
-    if (ballAt(cx, cy)) return true;
-    if (config.anchor_mode === "floating" && nearAnchor(cx, cy, 12)) return true;
+    if (balls.some((e) => e.ball.contains(cx, cy, HOVER_PAD))) return true;
+    if (config.anchor_mode === "floating" && nearAnchor(cx, cy, 16)) return true;
     return false;
   }
+
+  // Optional debug HUD (toggle with F2): shows the mapped cursor vs ball.
+  let debugHud = false;
+  let debugEl = null;
+  function updateDebug(cx, cy, interactive) {
+    if (!debugEl) {
+      debugEl = document.createElement("div");
+      debugEl.style.cssText =
+        "position:fixed;left:8px;top:8px;z-index:99999;font:12px monospace;" +
+        "background:rgba(0,0,0,.72);color:#3dff7a;padding:6px 9px;border-radius:6px;" +
+        "pointer-events:none;white-space:pre;line-height:1.4;";
+      document.body.appendChild(debugEl);
+    }
+    debugEl.style.display = debugHud ? "block" : "none";
+    if (!debugHud) return;
+    const b = balls[0] ? balls[0].ball : { x: 0, y: 0 };
+    debugEl.textContent =
+      `cursor(css): ${cx.toFixed(0)}, ${cy.toFixed(0)}\n` +
+      `ball0:       ${b.x.toFixed(0)}, ${b.y.toFixed(0)}\n` +
+      `winOffset:   ${winOffset.x}, ${winOffset.y}\n` +
+      `scale: ${scale}  dpr: ${window.devicePixelRatio}\n` +
+      `view: ${viewW}x${viewH}\n` +
+      `interactive: ${interactive}  ignore: ${ignoring}`;
+  }
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "F2") debugHud = !debugHud;
+  });
 
   refreshWindowMetrics();
   appWindow.onMoved(refreshWindowMetrics);
@@ -721,7 +755,10 @@ if (TAURI) {
   TAURI.event.listen("cursor-pos", (event) => {
     const cx = (event.payload.x - winOffset.x) / scale;
     const cy = (event.payload.y - winOffset.y) / scale;
-    setIgnore(!isInteractive(cx, cy));
+    const now = performance.now();
+    if (isInteractive(cx, cy)) interactiveUntil = now + INTERACTIVE_GRACE;
+    setIgnore(now >= interactiveUntil);
+    if (debugHud) updateDebug(cx, cy, now < interactiveUntil);
   });
 
   TAURI.event.listen("set-anchor-mode", (event) => setAnchorMode(event.payload));
