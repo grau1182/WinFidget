@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>WinFidget - Guía de funcionalidades y controles</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 18mm 16mm;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+        color: #1f2430;
+        font-size: 12.5px;
+        line-height: 1.5;
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        color: #c0282d;
+        line-height: 1.2;
+      }
+      h1 {
+        font-size: 30px;
+        margin: 0 0 4px;
+      }
+      .subtitle {
+        color: #5b6472;
+        font-size: 14px;
+        margin: 0 0 18px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 26px 0 8px;
+        padding-bottom: 5px;
+        border-bottom: 2px solid #ffd9cf;
+        page-break-after: avoid;
+      }
+      h3 {
+        font-size: 14px;
+        color: #2f3744;
+        margin: 16px 0 6px;
+      }
+      p {
+        margin: 6px 0;
+      }
+      .hero {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 18px 20px;
+        border: 1px solid #ffd9cf;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fff6f3, #fff);
+        margin-bottom: 8px;
+      }
+      .ball {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 35% 32%,
+          #ff8a5b,
+          #ff5a4d 55%,
+          #c0282d
+        );
+        box-shadow: 0 6px 14px rgba(192, 40, 45, 0.35);
+        flex: 0 0 auto;
+        position: relative;
+      }
+      .ball::before {
+        content: "";
+        position: absolute;
+        top: -26px;
+        left: 50%;
+        width: 3px;
+        height: 26px;
+        background: #b9becb;
+        transform: translateX(-50%);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 10px 0;
+        font-size: 12px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid #e7e9ef;
+        vertical-align: top;
+      }
+      th {
+        background: #fbece9;
+        color: #8d2a2c;
+        font-weight: 600;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+      code {
+        background: #f1f2f6;
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-family: "SF Mono", Consolas, monospace;
+        font-size: 11.5px;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 999px;
+        vertical-align: middle;
+        letter-spacing: 0.3px;
+      }
+      .tag-new {
+        background: #1f9d55;
+        color: #fff;
+      }
+      .tag-base {
+        background: #e7e9ef;
+        color: #5b6472;
+      }
+      .tag-soon {
+        background: #f0a020;
+        color: #fff;
+      }
+      ul {
+        margin: 6px 0 6px 0;
+        padding-left: 20px;
+      }
+      li {
+        margin: 3px 0;
+      }
+      .note {
+        background: #f6f8fb;
+        border-left: 4px solid #c0282d;
+        padding: 10px 14px;
+        border-radius: 0 8px 8px 0;
+        margin: 12px 0;
+        font-size: 12px;
+      }
+      .footer {
+        margin-top: 26px;
+        padding-top: 10px;
+        border-top: 1px solid #e7e9ef;
+        color: #8a93a3;
+        font-size: 10.5px;
+      }
+      .legend {
+        font-size: 11px;
+        color: #5b6472;
+        margin: 4px 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hero">
+      <div class="ball"></div>
+      <div>
+        <h1>WinFidget</h1>
+        <p class="subtitle">
+          Guía de funcionalidades y controles &middot; Bola fidget de escritorio
+          para Windows
+        </p>
+      </div>
+    </div>
+    <p class="legend">
+      <span class="tag tag-base">BASE</span> funcionalidad del MVP (Fases 1-2)
+      &nbsp; <span class="tag tag-new">NUEVO</span> añadido en la Fase 3 &nbsp;
+      <span class="tag tag-soon">PRÓXIMO</span> planificado, aún no implementado
+    </p>
+
+    <h2>1. Qué es</h2>
+    <p>
+      WinFidget es una aplicación de escritorio ligera que coloca una
+      <strong>bola fidget atada a una cuerda</strong> sobre todas tus ventanas,
+      con física realista. Está pensada para mantener las manos ocupadas
+      mientras trabajas. Inspirada en O™ (ofidget.com), es gratuita y de código
+      abierto.
+    </p>
+    <p>
+      Construida con <strong>Tauri v2</strong> (backend en Rust + interfaz
+      HTML/Canvas), por lo que el instalador es muy pequeño y usa el WebView
+      nativo del sistema en lugar de empaquetar un navegador completo.
+    </p>
+
+    <h2>2. Funcionalidades</h2>
+
+    <h3>Ventana y comportamiento en pantalla</h3>
+    <ul>
+      <li>
+        <span class="tag tag-base">BASE</span> Ventana
+        <strong>transparente, sin bordes y siempre visible</strong>
+        (always-on-top) sobre el resto de aplicaciones.
+      </li>
+      <li>
+        <span class="tag tag-base">BASE</span>
+        <strong>Click-through selectivo</strong>: los clics atraviesan las zonas
+        vacías y solo se capturan sobre la bola (o sobre el punto de anclaje en
+        modo flotante), de modo que no interfiere con tu trabajo.
+      </li>
+      <li>
+        <span class="tag tag-base">BASE</span> No aparece en la barra de tareas
+        (icono solo en la bandeja del sistema).
+      </li>
+    </ul>
+
+    <h3>Física</h3>
+    <ul>
+      <li>
+        <span class="tag tag-base">BASE</span> Motor propio basado en
+        <strong>integración de Verlet</strong>.
+      </li>
+      <li>
+        <span class="tag tag-base">BASE</span> Gravedad, fricción del aire y
+        <strong>rebote contra los bordes</strong> de la pantalla.
+      </li>
+      <li>
+        <span class="tag tag-base">BASE</span> Cuerda de múltiples segmentos con
+        comportamiento de <strong>péndulo</strong>; la bola oscila con inercia
+        natural.
+      </li>
+    </ul>
+
+    <h3>Bandeja del sistema (System Tray)</h3>
+    <ul>
+      <li>
+        <span class="tag tag-new">NUEVO</span> Icono en la
+        <strong>bandeja del sistema</strong> con menú contextual para controlar
+        la aplicación sin tocar la bola.
+      </li>
+    </ul>
+
+    <h3>Modos de anclaje</h3>
+    <ul>
+      <li>
+        <span class="tag tag-new">NUEVO</span> <strong>Modo Flotante</strong>:
+        la cuerda cuelga de un punto que puedes
+        <strong>arrastrar a cualquier lugar</strong> de la pantalla (se muestra
+        con un anillo alrededor del nudo).
+      </li>
+      <li>
+        <span class="tag tag-new">NUEVO</span> <strong>Modo Taskbar</strong>: la
+        cuerda se ancla al <strong>borde inferior</strong> de la pantalla
+        (aproximando la barra de tareas de Windows). La detección exacta de la
+        posición real de la barra de tareas se afinará en Windows.
+      </li>
+      <li>
+        <span class="tag tag-new">NUEVO</span>
+        <strong>Cambio dinámico</strong> entre modos desde el menú de la
+        bandeja.
+      </li>
+    </ul>
+
+    <h3>Persistencia</h3>
+    <ul>
+      <li>
+        <span class="tag tag-new">NUEVO</span> La configuración (modo de anclaje
+        y posición del anclaje flotante) se
+        <strong>guarda automáticamente</strong> y se restaura al abrir la app.
+      </li>
+      <li>
+        <span class="tag tag-new">NUEVO</span> Se almacena en
+        <code>settings.json</code> dentro de la carpeta de configuración de la
+        aplicación del sistema.
+      </li>
+    </ul>
+
+    <h2>3. Controles</h2>
+
+    <h3>Con el ratón (sobre la bola)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 32%">Acción</th>
+          <th style="width: 44%">Cómo</th>
+          <th style="width: 24%">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Arrastrar la bola</td>
+          <td>Mantén el <strong>clic izquierdo</strong> sobre la bola y mueve el ratón</td>
+          <td><span class="tag tag-base">BASE</span></td>
+        </tr>
+        <tr>
+          <td>Lanzar (throw)</td>
+          <td>Suelta la bola <strong>mientras la mueves</strong>; sale disparada con inercia y rebota</td>
+          <td><span class="tag tag-base">BASE</span></td>
+        </tr>
+        <tr>
+          <td>Cortar la cuerda</td>
+          <td><strong>Clic derecho</strong>; la bola se suelta y cae con la gravedad</td>
+          <td><span class="tag tag-base">BASE</span></td>
+        </tr>
+        <tr>
+          <td>Reconectar la cuerda</td>
+          <td><strong>Doble clic</strong>; la cuerda se vuelve a atar desde el anclaje</td>
+          <td><span class="tag tag-base">BASE</span></td>
+        </tr>
+        <tr>
+          <td>Mover el anclaje</td>
+          <td>En <strong>modo Flotante</strong>, arrastra el <strong>nudo de anclaje</strong> (el punto con anillo)</td>
+          <td><span class="tag tag-new">NUEVO</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Desde la bandeja del sistema</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 32%">Opción del menú</th>
+          <th style="width: 44%">Qué hace</th>
+          <th style="width: 24%">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Mostrar / Ocultar</td>
+          <td>Alterna la visibilidad de la bola</td>
+          <td><span class="tag tag-new">NUEVO</span></td>
+        </tr>
+        <tr>
+          <td>Modo anclaje: Flotante</td>
+          <td>Activa el anclaje en un punto movible</td>
+          <td><span class="tag tag-new">NUEVO</span></td>
+        </tr>
+        <tr>
+          <td>Modo anclaje: Taskbar</td>
+          <td>Ancla la cuerda al borde inferior de la pantalla</td>
+          <td><span class="tag tag-new">NUEVO</span></td>
+        </tr>
+        <tr>
+          <td>Resetear posición</td>
+          <td>Devuelve el anclaje y la bola a su posición inicial</td>
+          <td><span class="tag tag-new">NUEVO</span></td>
+        </tr>
+        <tr>
+          <td>Salir</td>
+          <td>Cierra la aplicación</td>
+          <td><span class="tag tag-new">NUEVO</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Próximas funcionalidades (planificadas)</h2>
+    <p>
+      Aún no implementadas; forman parte de las siguientes fases del plan:
+    </p>
+    <ul>
+      <li>
+        <span class="tag tag-soon">PRÓXIMO</span> Panel de configuración con
+        <strong>sliders de física</strong> (gravedad, rebote, fricción, longitud
+        y rigidez de la cuerda).
+      </li>
+      <li>
+        <span class="tag tag-soon">PRÓXIMO</span> <strong>Skins</strong> de bola
+        (8-10 incluidos) y carga de skins personalizados.
+      </li>
+      <li>
+        <span class="tag tag-soon">PRÓXIMO</span>
+        <strong>Atajos de teclado</strong> globales configurables.
+      </li>
+      <li>
+        <span class="tag tag-soon">PRÓXIMO</span> Modo
+        <strong>multi-bola</strong> con colisiones, efectos de
+        <strong>partículas</strong>, <strong>sonidos</strong>, modo
+        <strong>Zen</strong>, <strong>estadísticas</strong> y exportar
+        <strong>GIF</strong>.
+      </li>
+      <li>
+        <span class="tag tag-soon">PRÓXIMO</span> Detección real de la barra de
+        tareas e <strong>inicio con Windows</strong>.
+      </li>
+    </ul>
+
+    <div class="note">
+      <strong>Distribución:</strong> el instalador de Windows
+      (<code>.msi</code> / <code>.exe</code>) se genera automáticamente mediante
+      <strong>GitHub Actions</strong> (runner Windows). El desarrollo y la vista
+      previa se realizan en macOS sobre WKWebView.
+    </div>
+
+    <div class="footer">
+      WinFidget &middot; Documento generado automáticamente &middot; Estado:
+      MVP (Fases 1-2) + Fase 3 (system tray, modos de anclaje y persistencia).
+    </div>
+  </body>
+</html>
