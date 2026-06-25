@@ -112,20 +112,25 @@
       }
       .tag {
         display: inline-block;
-        font-size: 10px;
+        font-size: 9.5px;
         font-weight: 700;
         padding: 1px 7px;
         border-radius: 999px;
         vertical-align: middle;
         letter-spacing: 0.3px;
+        white-space: nowrap;
       }
-      .tag-new {
-        background: #1f9d55;
-        color: #fff;
-      }
-      .tag-base {
+      .tag-f12 {
         background: #e7e9ef;
         color: #5b6472;
+      }
+      .tag-f3 {
+        background: #cfe8ff;
+        color: #1e5a96;
+      }
+      .tag-f4 {
+        background: #1f9d55;
+        color: #fff;
       }
       .tag-soon {
         background: #f0a020;
@@ -157,6 +162,7 @@
         font-size: 11px;
         color: #5b6472;
         margin: 4px 0 0;
+        line-height: 1.9;
       }
     </style>
   </head>
@@ -172,9 +178,11 @@
       </div>
     </div>
     <p class="legend">
-      <span class="tag tag-base">BASE</span> funcionalidad del MVP (Fases 1-2)
-      &nbsp; <span class="tag tag-new">NUEVO</span> añadido en la Fase 3 &nbsp;
-      <span class="tag tag-soon">PRÓXIMO</span> planificado, aún no implementado
+      <span class="tag tag-f12">FASES 1-2</span> base del MVP &nbsp;
+      <span class="tag tag-f3">FASE 3</span> integración con el sistema &nbsp;
+      <span class="tag tag-f4">FASE 4</span> personalización (lo más reciente)
+      &nbsp; <span class="tag tag-soon">PRÓXIMO</span> planificado, aún no
+      implementado
     </p>
 
     <h2>1. Qué es</h2>
@@ -196,119 +204,117 @@
     <h3>Ventana y comportamiento en pantalla</h3>
     <ul>
       <li>
-        <span class="tag tag-base">BASE</span> Ventana
+        <span class="tag tag-f12">FASES 1-2</span> Ventana
         <strong>transparente, sin bordes y siempre visible</strong>
-        (always-on-top) sobre el resto de aplicaciones.
+        (always-on-top).
       </li>
       <li>
-        <span class="tag tag-base">BASE</span>
+        <span class="tag tag-f12">FASES 1-2</span>
         <strong>Click-through selectivo</strong>: los clics atraviesan las zonas
-        vacías y solo se capturan sobre la bola (o sobre el punto de anclaje en
-        modo flotante), de modo que no interfiere con tu trabajo.
+        vacías y solo se capturan sobre la bola (o el punto de anclaje en modo
+        flotante).
       </li>
       <li>
-        <span class="tag tag-base">BASE</span> No aparece en la barra de tareas
-        (icono solo en la bandeja del sistema).
+        <span class="tag tag-f12">FASES 1-2</span> No aparece en la barra de
+        tareas (solo icono en la bandeja).
       </li>
     </ul>
 
     <h3>Física</h3>
     <ul>
       <li>
-        <span class="tag tag-base">BASE</span> Motor propio basado en
-        <strong>integración de Verlet</strong>.
+        <span class="tag tag-f12">FASES 1-2</span> Motor propio de
+        <strong>integración de Verlet</strong>: gravedad, fricción del aire y
+        rebote contra los bordes.
       </li>
       <li>
-        <span class="tag tag-base">BASE</span> Gravedad, fricción del aire y
-        <strong>rebote contra los bordes</strong> de la pantalla.
+        <span class="tag tag-f12">FASES 1-2</span> Cuerda de múltiples segmentos
+        con comportamiento de <strong>péndulo</strong> e inercia natural.
       </li>
       <li>
-        <span class="tag tag-base">BASE</span> Cuerda de múltiples segmentos con
-        comportamiento de <strong>péndulo</strong>; la bola oscila con inercia
-        natural.
-      </li>
-    </ul>
-
-    <h3>Bandeja del sistema (System Tray)</h3>
-    <ul>
-      <li>
-        <span class="tag tag-new">NUEVO</span> Icono en la
-        <strong>bandeja del sistema</strong> con menú contextual para controlar
-        la aplicación sin tocar la bola.
+        <span class="tag tag-f4">FASE 4</span> Todos los parámetros de física
+        son <strong>ajustables en tiempo real</strong> (ver panel de
+        configuración).
       </li>
     </ul>
 
-    <h3>Modos de anclaje</h3>
+    <h3>Bandeja del sistema y anclaje</h3>
     <ul>
       <li>
-        <span class="tag tag-new">NUEVO</span> <strong>Modo Flotante</strong>:
-        la cuerda cuelga de un punto que puedes
-        <strong>arrastrar a cualquier lugar</strong> de la pantalla (se muestra
-        con un anillo alrededor del nudo).
+        <span class="tag tag-f3">FASE 3</span> Icono en la
+        <strong>bandeja del sistema</strong> con menú contextual.
       </li>
       <li>
-        <span class="tag tag-new">NUEVO</span> <strong>Modo Taskbar</strong>: la
-        cuerda se ancla al <strong>borde inferior</strong> de la pantalla
-        (aproximando la barra de tareas de Windows). La detección exacta de la
-        posición real de la barra de tareas se afinará en Windows.
+        <span class="tag tag-f3">FASE 3</span> <strong>Modo Flotante</strong>
+        (anclaje movible con el ratón) y <strong>Modo Taskbar</strong> (anclaje
+        al borde inferior), con cambio dinámico.
       </li>
       <li>
-        <span class="tag tag-new">NUEVO</span>
-        <strong>Cambio dinámico</strong> entre modos desde el menú de la
-        bandeja.
+        <span class="tag tag-f3">FASE 3</span> <strong>Persistencia</strong>: la
+        configuración se guarda en <code>settings.json</code> y se restaura al
+        abrir.
       </li>
     </ul>
 
-    <h3>Persistencia</h3>
+    <h3>Personalización <span class="tag tag-f4">FASE 4</span></h3>
     <ul>
       <li>
-        <span class="tag tag-new">NUEVO</span> La configuración (modo de anclaje
-        y posición del anclaje flotante) se
-        <strong>guarda automáticamente</strong> y se restaura al abrir la app.
+        <span class="tag tag-f4">FASE 4</span>
+        <strong>Panel de configuración</strong> en ventana propia (se abre desde
+        la bandeja).
       </li>
       <li>
-        <span class="tag tag-new">NUEVO</span> Se almacena en
-        <code>settings.json</code> dentro de la carpeta de configuración de la
-        aplicación del sistema.
+        <span class="tag tag-f4">FASE 4</span> <strong>Sliders de física</strong>
+        en tiempo real: gravedad, rebote, fricción del aire, longitud y rigidez
+        de la cuerda.
+      </li>
+      <li>
+        <span class="tag tag-f4">FASE 4</span> <strong>10 skins incluidas</strong>
+        (Clásica, Neón, Planeta, Balón, Bola 8, Pelota playa, Pixel, 🙂, 🔥, ⭐)
+        y <strong>carga de skin personalizada</strong> (PNG/JPG/SVG).
+      </li>
+      <li>
+        <span class="tag tag-f4">FASE 4</span>
+        <strong>Atajos de teclado globales</strong> configurables.
       </li>
     </ul>
 
     <h2>3. Controles</h2>
 
-    <h3>Con el ratón (sobre la bola)</h3>
+    <h3>Con el ratón</h3>
     <table>
       <thead>
         <tr>
-          <th style="width: 32%">Acción</th>
-          <th style="width: 44%">Cómo</th>
-          <th style="width: 24%">Estado</th>
+          <th style="width: 30%">Acción</th>
+          <th style="width: 46%">Cómo</th>
+          <th style="width: 24%">Fase</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td>Arrastrar la bola</td>
           <td>Mantén el <strong>clic izquierdo</strong> sobre la bola y mueve el ratón</td>
-          <td><span class="tag tag-base">BASE</span></td>
+          <td><span class="tag tag-f12">FASES 1-2</span></td>
         </tr>
         <tr>
           <td>Lanzar (throw)</td>
-          <td>Suelta la bola <strong>mientras la mueves</strong>; sale disparada con inercia y rebota</td>
-          <td><span class="tag tag-base">BASE</span></td>
+          <td>Suelta la bola <strong>mientras la mueves</strong>; sale con inercia y rebota</td>
+          <td><span class="tag tag-f12">FASES 1-2</span></td>
         </tr>
         <tr>
           <td>Cortar la cuerda</td>
-          <td><strong>Clic derecho</strong>; la bola se suelta y cae con la gravedad</td>
-          <td><span class="tag tag-base">BASE</span></td>
+          <td><strong>Clic derecho</strong>; la bola cae con la gravedad</td>
+          <td><span class="tag tag-f12">FASES 1-2</span></td>
         </tr>
         <tr>
           <td>Reconectar la cuerda</td>
-          <td><strong>Doble clic</strong>; la cuerda se vuelve a atar desde el anclaje</td>
-          <td><span class="tag tag-base">BASE</span></td>
+          <td><strong>Doble clic</strong>; se vuelve a atar desde el anclaje</td>
+          <td><span class="tag tag-f12">FASES 1-2</span></td>
         </tr>
         <tr>
           <td>Mover el anclaje</td>
-          <td>En <strong>modo Flotante</strong>, arrastra el <strong>nudo de anclaje</strong> (el punto con anillo)</td>
-          <td><span class="tag tag-new">NUEVO</span></td>
+          <td>En <strong>modo Flotante</strong>, arrastra el nudo (punto con anillo)</td>
+          <td><span class="tag tag-f3">FASE 3</span></td>
         </tr>
       </tbody>
     </table>
@@ -317,64 +323,91 @@
     <table>
       <thead>
         <tr>
-          <th style="width: 32%">Opción del menú</th>
-          <th style="width: 44%">Qué hace</th>
-          <th style="width: 24%">Estado</th>
+          <th style="width: 34%">Opción</th>
+          <th style="width: 42%">Qué hace</th>
+          <th style="width: 24%">Fase</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td>Mostrar / Ocultar</td>
           <td>Alterna la visibilidad de la bola</td>
-          <td><span class="tag tag-new">NUEVO</span></td>
+          <td><span class="tag tag-f3">FASE 3</span></td>
         </tr>
         <tr>
-          <td>Modo anclaje: Flotante</td>
-          <td>Activa el anclaje en un punto movible</td>
-          <td><span class="tag tag-new">NUEVO</span></td>
+          <td>Abrir configuración</td>
+          <td>Abre la ventana del panel de ajustes</td>
+          <td><span class="tag tag-f4">FASE 4</span></td>
         </tr>
         <tr>
-          <td>Modo anclaje: Taskbar</td>
-          <td>Ancla la cuerda al borde inferior de la pantalla</td>
-          <td><span class="tag tag-new">NUEVO</span></td>
+          <td>Modo anclaje: Flotante / Taskbar</td>
+          <td>Cambia el modo de anclaje</td>
+          <td><span class="tag tag-f3">FASE 3</span></td>
         </tr>
         <tr>
           <td>Resetear posición</td>
-          <td>Devuelve el anclaje y la bola a su posición inicial</td>
-          <td><span class="tag tag-new">NUEVO</span></td>
+          <td>Devuelve anclaje y bola a su posición inicial</td>
+          <td><span class="tag tag-f3">FASE 3</span></td>
         </tr>
         <tr>
           <td>Salir</td>
           <td>Cierra la aplicación</td>
-          <td><span class="tag tag-new">NUEVO</span></td>
+          <td><span class="tag tag-f3">FASE 3</span></td>
         </tr>
       </tbody>
     </table>
 
+    <h3>Atajos de teclado globales <span class="tag tag-f4">FASE 4</span></h3>
+    <p>Funcionan en todo el sistema y son editables en el panel de configuración. Valores por defecto:</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 40%">Atajo por defecto</th>
+          <th style="width: 60%">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>Ctrl/Cmd + Shift + F</code></td><td>Mostrar / Ocultar la bola</td></tr>
+        <tr><td><code>Ctrl/Cmd + Shift + X</code></td><td>Cortar / Reconectar la cuerda</td></tr>
+        <tr><td><code>Ctrl/Cmd + Shift + R</code></td><td>Resetear posición</td></tr>
+        <tr><td><code>Ctrl/Cmd + Shift + G</code></td><td>Activar / desactivar gravedad cero</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Panel de configuración <span class="tag tag-f4">FASE 4</span></h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 32%">Control</th>
+          <th style="width: 68%">Efecto</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Gravedad</td><td>Fuerza con la que cae la bola (0 = ingravidez)</td></tr>
+        <tr><td>Rebote</td><td>Elasticidad al chocar con los bordes (0-95%)</td></tr>
+        <tr><td>Fricción del aire</td><td>Resistencia que frena el movimiento</td></tr>
+        <tr><td>Longitud cuerda</td><td>Largo total de la cuerda</td></tr>
+        <tr><td>Rigidez cuerda</td><td>Cuánto se estira la cuerda</td></tr>
+        <tr><td>Anclaje</td><td>Alterna entre Flotante y Taskbar</td></tr>
+        <tr><td>Skin</td><td>Selección entre 10 skins o carga de una PNG propia</td></tr>
+        <tr><td>Atajos</td><td>Edición de los atajos globales</td></tr>
+      </tbody>
+    </table>
+
     <h2>4. Próximas funcionalidades (planificadas)</h2>
-    <p>
-      Aún no implementadas; forman parte de las siguientes fases del plan:
-    </p>
     <ul>
       <li>
-        <span class="tag tag-soon">PRÓXIMO</span> Panel de configuración con
-        <strong>sliders de física</strong> (gravedad, rebote, fricción, longitud
-        y rigidez de la cuerda).
-      </li>
-      <li>
-        <span class="tag tag-soon">PRÓXIMO</span> <strong>Skins</strong> de bola
-        (8-10 incluidos) y carga de skins personalizados.
-      </li>
-      <li>
-        <span class="tag tag-soon">PRÓXIMO</span>
-        <strong>Atajos de teclado</strong> globales configurables.
-      </li>
-      <li>
         <span class="tag tag-soon">PRÓXIMO</span> Modo
-        <strong>multi-bola</strong> con colisiones, efectos de
-        <strong>partículas</strong>, <strong>sonidos</strong>, modo
-        <strong>Zen</strong>, <strong>estadísticas</strong> y exportar
-        <strong>GIF</strong>.
+        <strong>multi-bola</strong> con colisiones entre bolas.
+      </li>
+      <li>
+        <span class="tag tag-soon">PRÓXIMO</span> Efectos de
+        <strong>partículas</strong> (rebote, estela) y <strong>sonidos</strong>
+        opcionales.
+      </li>
+      <li>
+        <span class="tag tag-soon">PRÓXIMO</span> Modo <strong>Zen</strong>,
+        <strong>estadísticas</strong> de uso y exportar <strong>GIF</strong>.
       </li>
       <li>
         <span class="tag tag-soon">PRÓXIMO</span> Detección real de la barra de
@@ -391,7 +424,7 @@
 
     <div class="footer">
       WinFidget &middot; Documento generado automáticamente &middot; Estado:
-      MVP (Fases 1-2) + Fase 3 (system tray, modos de anclaje y persistencia).
+      Fases 1-2 (MVP) + Fase 3 (sistema) + Fase 4 (personalización).
     </div>
   </body>
 </html>

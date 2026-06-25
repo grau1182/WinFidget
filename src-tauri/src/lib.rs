@@ -4,35 +4,70 @@ use serde::{Deserialize, Serialize};
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::TrayIconBuilder,
-    Emitter, Manager,
+    Emitter, Manager, WindowEvent,
 };
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
 /// Global cursor position relative to the top-left corner of the desktop,
-/// in physical pixels. Emitted to the frontend so it can decide whether the
-/// cursor is over the fidget ball (capture input) or over empty space
-/// (let clicks pass through).
+/// in physical pixels (used by the frontend for selective click-through).
 #[derive(Clone, Serialize)]
 struct CursorPos {
     x: f64,
     y: f64,
 }
 
-/// Persisted user preferences.
+/// User-configurable keyboard shortcuts (accelerator strings).
 #[derive(Clone, Serialize, Deserialize)]
+#[serde(default)]
+struct Shortcuts {
+    toggle: String,
+    toggle_cut: String,
+    reset: String,
+    zero_gravity: String,
+}
+
+impl Default for Shortcuts {
+    fn default() -> Self {
+        Shortcuts {
+            toggle: "CmdOrCtrl+Shift+F".into(),
+            toggle_cut: "CmdOrCtrl+Shift+X".into(),
+            reset: "CmdOrCtrl+Shift+R".into(),
+            zero_gravity: "CmdOrCtrl+Shift+G".into(),
+        }
+    }
+}
+
+/// Persisted user preferences (anchor, physics, skin and shortcuts).
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(default)]
 struct Settings {
-    /// "floating" (movable anchor point) or "taskbar" (anchored to bottom edge).
     anchor_mode: String,
-    /// Floating-mode anchor position, in CSS pixels.
     anchor_x: f64,
     anchor_y: f64,
+    gravity: f64,
+    bounce: f64,
+    drag: f64,
+    rope_length: f64,
+    rope_stiffness: f64,
+    skin: String,
+    custom_skin: Option<String>,
+    shortcuts: Shortcuts,
 }
 
 impl Default for Settings {
     fn default() -> Self {
         Settings {
             anchor_mode: "floating".into(),
-            anchor_x: -1.0, // -1 => let the frontend center it on first run
+            anchor_x: -1.0,
             anchor_y: 56.0,
+            gravity: 2600.0,
+            bounce: 0.55,
+            drag: 0.992,
+            rope_length: 264.0,
+            rope_stiffness: 0.9,
+            skin: "classic".into(),
+            custom_skin: None,
+            shortcuts: Shortcuts::default(),
         }
     }
 }
@@ -58,26 +93,88 @@ fn save_settings(app: tauri::AppHandle, settings: Settings) -> Result<(), String
     std::fs::write(path, json).map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn apply_shortcuts(app: tauri::AppHandle, shortcuts: Shortcuts) {
+    register_shortcuts(&app, &shortcuts);
+}
+
+#[tauri::command]
+fn open_settings(app: tauri::AppHandle) {
+    if let Some(window) = app.get_webview_window("settings") {
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+}
+
 fn toggle_visibility(app: &tauri::AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         if window.is_visible().unwrap_or(true) {
             let _ = window.hide();
         } else {
             let _ = window.show();
-            let _ = window.set_focus();
         }
+    }
+}
+
+/// Run an action triggered by a global shortcut. Window-affecting actions are
+/// handled here; physics actions are forwarded to the overlay as events.
+fn do_action(app: &tauri::AppHandle, action: &str) {
+    match action {
+        "toggle" => toggle_visibility(app),
+        "toggle_cut" => {
+            let _ = app.emit("shortcut-toggle-cut", ());
+        }
+        "reset" => {
+            let _ = app.emit("reset", ());
+        }
+        "zero_gravity" => {
+            let _ = app.emit("shortcut-zero-gravity", ());
+        }
+        _ => {}
+    }
+}
+
+fn register_shortcuts(app: &tauri::AppHandle, shortcuts: &Shortcuts) {
+    let gs = app.global_shortcut();
+    let _ = gs.unregister_all();
+
+    let pairs = [
+        ("toggle", shortcuts.toggle.clone()),
+        ("toggle_cut", shortcuts.toggle_cut.clone()),
+        ("reset", shortcuts.reset.clone()),
+        ("zero_gravity", shortcuts.zero_gravity.clone()),
+    ];
+
+    for (action, accel) in pairs {
+        if accel.trim().is_empty() {
+            continue;
+        }
+        let action = action.to_string();
+        let _ = gs.on_shortcut(accel.as_str(), move |app, _shortcut, event| {
+            if event.state == ShortcutState::Pressed {
+                do_action(app, &action);
+            }
+        });
     }
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![load_settings, save_settings])
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .invoke_handler(tauri::generate_handler![
+            load_settings,
+            save_settings,
+            apply_shortcuts,
+            open_settings
+        ])
         .setup(|app| {
             let handle = app.handle().clone();
 
             // --- System tray ---
             let toggle = MenuItem::with_id(app, "toggle", "Mostrar / Ocultar", true, None::<&str>)?;
+            let settings_item =
+                MenuItem::with_id(app, "settings", "Abrir configuración", true, None::<&str>)?;
             let mode_floating =
                 MenuItem::with_id(app, "mode_floating", "Modo anclaje: Flotante", true, None::<&str>)?;
             let mode_taskbar =
@@ -89,6 +186,7 @@ pub fn run() {
                 app,
                 &[
                     &toggle,
+                    &settings_item,
                     &PredefinedMenuItem::separator(app)?,
                     &mode_floating,
                     &mode_taskbar,
@@ -106,6 +204,7 @@ pub fn run() {
                 .show_menu_on_left_click(true)
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "toggle" => toggle_visibility(app),
+                    "settings" => open_settings(app.clone()),
                     "mode_floating" => {
                         let _ = app.emit("set-anchor-mode", "floating");
                     }
@@ -119,6 +218,21 @@ pub fn run() {
                     _ => {}
                 })
                 .build(app)?;
+
+            // Keep the settings window alive across closes (hide instead).
+            if let Some(settings_win) = app.get_webview_window("settings") {
+                let win = settings_win.clone();
+                settings_win.on_window_event(move |event| {
+                    if let WindowEvent::CloseRequested { api, .. } = event {
+                        api.prevent_close();
+                        let _ = win.hide();
+                    }
+                });
+            }
+
+            // Register global shortcuts from saved settings.
+            let settings = load_settings(app.handle().clone());
+            register_shortcuts(app.handle(), &settings.shortcuts);
 
             // --- Click-through cursor polling (see frontend main.js) ---
             std::thread::spawn(move || loop {

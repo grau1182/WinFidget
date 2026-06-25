@@ -9,6 +9,10 @@ export class Rope {
     this.ballPoint = ballPoint;
     this.segments = options.segments ?? 16;
     this.stiffness = options.stiffness ?? 0.9;
+    // Total rest length of the rope (sum of all segment lengths).
+    this.length =
+      options.length ??
+      Math.hypot(ballPoint.x - anchor.x, ballPoint.y - anchor.y);
 
     this.anchor = new Point(anchor.x, anchor.y, { pinned: true });
     this.nodes = []; // anchor + intermediate points (the ball is separate)
@@ -22,6 +26,7 @@ export class Rope {
     const a = this.anchor;
     const b = this.ballPoint;
     const n = this.segments;
+    const segLen = this.length / n;
 
     const intermediate = [];
     for (let i = 1; i < n; i++) {
@@ -36,10 +41,21 @@ export class Rope {
 
     const chain = [a, ...intermediate, b];
     for (let i = 0; i < chain.length - 1; i++) {
-      const c = new DistanceConstraint(chain[i], chain[i + 1], null, this.stiffness);
+      const c = new DistanceConstraint(chain[i], chain[i + 1], segLen, this.stiffness);
       this.constraints.push(c);
       this.world.addConstraint(c);
     }
+  }
+
+  setLength(total) {
+    this.length = Math.max(20, total);
+    const segLen = this.length / this.segments;
+    for (const c of this.constraints) c.length = segLen;
+  }
+
+  setStiffness(value) {
+    this.stiffness = Math.max(0.05, Math.min(1, value));
+    for (const c of this.constraints) c.stiffness = this.stiffness;
   }
 
   cut() {

@@ -1,6 +1,7 @@
 import { World } from "./physics/engine.js";
 import { Ball } from "./physics/ball.js";
 import { Rope } from "./physics/rope.js";
+import { getSkin, drawCustomSkin } from "./renderer/skins.js";
 
 // ---------------------------------------------------------------------------
 // Canvas setup
@@ -14,29 +15,56 @@ let viewW = window.innerWidth;
 let viewH = window.innerHeight;
 
 // ---------------------------------------------------------------------------
-// State
+// Configuration (mirrors the Rust Settings struct)
 // ---------------------------------------------------------------------------
-// Anchor mode: "floating" (movable point) | "taskbar" (pinned to bottom edge).
-let anchorMode = "floating";
-// Floating-mode anchor position in CSS pixels. x<0 means "center on first run".
-let floatingAnchor = { x: -1, y: 56 };
+const config = {
+  anchor_mode: "floating",
+  anchor_x: -1,
+  anchor_y: 56,
+  gravity: 2600,
+  bounce: 0.55,
+  drag: 0.992,
+  rope_length: 264,
+  rope_stiffness: 0.9,
+  skin: "classic",
+  custom_skin: null,
+  shortcuts: {
+    toggle: "CmdOrCtrl+Shift+F",
+    toggle_cut: "CmdOrCtrl+Shift+X",
+    reset: "CmdOrCtrl+Shift+R",
+    zero_gravity: "CmdOrCtrl+Shift+G",
+  },
+};
 
-const world = new World({ bounds: { w: viewW, h: viewH } });
+let zeroGravity = false;
+let customImage = null;
+let customImageSrc = null;
+
+// ---------------------------------------------------------------------------
+// World, ball and rope
+// ---------------------------------------------------------------------------
+const world = new World({
+  bounds: { w: viewW, h: viewH },
+  gravity: config.gravity,
+  bounce: config.bounce,
+  drag: config.drag,
+});
 
 const ball = new Ball(viewW / 2, 320, 36);
 world.addPoint(ball.point);
 
 const rope = new Rope(world, anchorTarget(), ball.point, {
   segments: 16,
-  stiffness: 0.9,
+  stiffness: config.rope_stiffness,
+  length: config.rope_length,
 });
 
 function anchorTarget() {
-  if (anchorMode === "taskbar") {
+  if (config.anchor_mode === "taskbar") {
     return { x: viewW / 2, y: viewH - 8 };
   }
-  const x = floatingAnchor.x < 0 ? viewW / 2 : floatingAnchor.x;
-  return { x, y: floatingAnchor.y };
+  const x = config.anchor_x < 0 ? viewW / 2 : config.anchor_x;
+  return { x, y: config.anchor_y };
 }
 
 function applyAnchor() {
@@ -59,6 +87,32 @@ function resize() {
 
 window.addEventListener("resize", resize);
 resize();
+
+// ---------------------------------------------------------------------------
+// Apply / persist configuration
+// ---------------------------------------------------------------------------
+function applyConfig(partial) {
+  Object.assign(config, partial);
+  if (partial.shortcuts) {
+    config.shortcuts = { ...config.shortcuts, ...partial.shortcuts };
+  }
+
+  world.gravity = zeroGravity ? 0 : config.gravity;
+  world.bounce = config.bounce;
+  world.drag = config.drag;
+  rope.setLength(config.rope_length);
+  rope.setStiffness(config.rope_stiffness);
+
+  if (config.skin === "custom" && config.custom_skin) {
+    if (customImageSrc !== config.custom_skin) {
+      customImageSrc = config.custom_skin;
+      customImage = new Image();
+      customImage.src = config.custom_skin;
+    }
+  }
+
+  applyAnchor();
+}
 
 // ---------------------------------------------------------------------------
 // Rendering
@@ -89,8 +143,7 @@ function drawAnchor(a) {
   ctx.arc(a.x, a.y, 7, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(150, 156, 170, 0.95)";
   ctx.fill();
-  // In floating mode, draw a subtle ring to hint that the anchor is movable.
-  if (anchorMode === "floating") {
+  if (config.anchor_mode === "floating") {
     ctx.beginPath();
     ctx.arc(a.x, a.y, 11, 0, Math.PI * 2);
     ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
@@ -103,38 +156,17 @@ function drawBall() {
   const { x, y } = ball;
   const r = ball.radius;
 
+  // Shared drop shadow.
   ctx.beginPath();
   ctx.ellipse(x, y + r * 0.92, r * 0.85, r * 0.32, 0, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
   ctx.fill();
 
-  const grad = ctx.createRadialGradient(
-    x - r * 0.35,
-    y - r * 0.4,
-    r * 0.15,
-    x,
-    y,
-    r
-  );
-  grad.addColorStop(0, "#ff8a5b");
-  grad.addColorStop(0.55, "#ff5a4d");
-  grad.addColorStop(1, "#c0282d");
-
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.arc(x, y, r - 1, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(x - r * 0.32, y - r * 0.36, r * 0.22, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
-  ctx.fill();
+  if (config.skin === "custom") {
+    drawCustomSkin(ctx, customImage, x, y, r);
+  } else {
+    getSkin(config.skin).draw(ctx, x, y, r);
+  }
 }
 
 function render() {
@@ -168,7 +200,7 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 // ---------------------------------------------------------------------------
-// Pointer interaction: drag ball, throw, cut, reconnect, move anchor
+// Pointer interaction
 // ---------------------------------------------------------------------------
 let draggingBall = false;
 let draggingAnchor = false;
@@ -191,8 +223,7 @@ function followPointer() {
 
 canvas.addEventListener("pointerdown", (e) => {
   if (e.button !== 0) return;
-  // Anchor drag takes priority in floating mode.
-  if (anchorMode === "floating" && nearAnchor(e.clientX, e.clientY)) {
+  if (config.anchor_mode === "floating" && nearAnchor(e.clientX, e.clientY)) {
     draggingAnchor = true;
     canvas.setPointerCapture(e.pointerId);
     hideHint();
@@ -212,8 +243,8 @@ canvas.addEventListener("pointerdown", (e) => {
 
 canvas.addEventListener("pointermove", (e) => {
   if (draggingAnchor) {
-    floatingAnchor.x = Math.max(12, Math.min(viewW - 12, e.clientX));
-    floatingAnchor.y = Math.max(12, Math.min(viewH - 12, e.clientY));
+    config.anchor_x = Math.max(12, Math.min(viewW - 12, e.clientX));
+    config.anchor_y = Math.max(12, Math.min(viewH - 12, e.clientY));
     applyAnchor();
     return;
   }
@@ -255,23 +286,34 @@ canvas.addEventListener("dblclick", (e) => {
 });
 
 // ---------------------------------------------------------------------------
-// Actions shared with the tray menu
+// Shared actions (tray / shortcuts / settings)
 // ---------------------------------------------------------------------------
 function setAnchorMode(mode) {
   if (mode !== "floating" && mode !== "taskbar") return;
-  anchorMode = mode;
+  config.anchor_mode = mode;
   if (!rope.attached) rope.reconnect();
   applyAnchor();
   saveSettings();
 }
 
 function resetPosition() {
-  floatingAnchor = { x: viewW / 2, y: 56 };
+  config.anchor_x = viewW / 2;
+  config.anchor_y = 56;
   if (!rope.attached) rope.reconnect();
   applyAnchor();
   const t = anchorTarget();
-  ball.point.place(t.x, t.y + 264);
+  ball.point.place(t.x, t.y + config.rope_length);
   saveSettings();
+}
+
+function toggleCut() {
+  if (rope.attached) rope.cut();
+  else rope.reconnect();
+}
+
+function toggleZeroGravity() {
+  zeroGravity = !zeroGravity;
+  world.gravity = zeroGravity ? 0 : config.gravity;
 }
 
 // ---------------------------------------------------------------------------
@@ -285,7 +327,7 @@ function hideHint() {
 }
 
 // ---------------------------------------------------------------------------
-// Tauri integration: settings persistence, tray events, click-through.
+// Tauri integration
 // ---------------------------------------------------------------------------
 const TAURI = window.__TAURI__;
 
@@ -294,15 +336,7 @@ function saveSettings() {
   if (!TAURI) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    TAURI.core
-      .invoke("save_settings", {
-        settings: {
-          anchor_mode: anchorMode,
-          anchor_x: floatingAnchor.x,
-          anchor_y: floatingAnchor.y,
-        },
-      })
-      .catch(() => {});
+    TAURI.core.invoke("save_settings", { settings: config }).catch(() => {});
   }, 250);
 }
 
@@ -310,11 +344,7 @@ async function loadSettings() {
   if (!TAURI) return;
   try {
     const s = await TAURI.core.invoke("load_settings");
-    if (s && (s.anchor_mode === "floating" || s.anchor_mode === "taskbar")) {
-      anchorMode = s.anchor_mode;
-      floatingAnchor = { x: s.anchor_x ?? -1, y: s.anchor_y ?? 56 };
-      applyAnchor();
-    }
+    if (s) applyConfig(s);
   } catch (_) {}
 }
 
@@ -343,7 +373,7 @@ if (TAURI) {
   function isInteractive(cx, cy) {
     if (draggingBall || draggingAnchor) return true;
     if (ball.contains(cx, cy, 8)) return true;
-    if (anchorMode === "floating" && nearAnchor(cx, cy, 12)) return true;
+    if (config.anchor_mode === "floating" && nearAnchor(cx, cy, 12)) return true;
     return false;
   }
 
@@ -361,6 +391,14 @@ if (TAURI) {
 
   TAURI.event.listen("set-anchor-mode", (event) => setAnchorMode(event.payload));
   TAURI.event.listen("reset", () => resetPosition());
+  TAURI.event.listen("shortcut-toggle-cut", () => toggleCut());
+  TAURI.event.listen("shortcut-zero-gravity", () => toggleZeroGravity());
+
+  // Live updates coming from the settings window.
+  TAURI.event.listen("apply-config", (event) => {
+    applyConfig(event.payload || {});
+    saveSettings();
+  });
 
   loadSettings();
 } else {

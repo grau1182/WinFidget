@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Default capabilities for the WinFidget main window.",
-  "windows": ["main"],
+  "description": "Default capabilities for the WinFidget windows.",
+  "windows": ["main", "settings"],
   "permissions": [
     "core:default",
     "core:event:default",

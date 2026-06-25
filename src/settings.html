@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WinFidget - Configuración</title>
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <header>
+      <div class="logo"></div>
+      <h1>WinFidget</h1>
+    </header>
+
+    <main>
+      <section>
+        <h2>Física</h2>
+        <label class="row">
+          <span>Gravedad</span>
+          <input id="gravity" type="range" min="0" max="6000" step="50" />
+          <output id="gravity-out"></output>
+        </label>
+        <label class="row">
+          <span>Rebote</span>
+          <input id="bounce" type="range" min="0" max="95" step="1" />
+          <output id="bounce-out"></output>
+        </label>
+        <label class="row">
+          <span>Fricción del aire</span>
+          <input id="friction" type="range" min="0" max="100" step="1" />
+          <output id="friction-out"></output>
+        </label>
+        <label class="row">
+          <span>Longitud cuerda</span>
+          <input id="rope_length" type="range" min="80" max="600" step="5" />
+          <output id="rope_length-out"></output>
+        </label>
+        <label class="row">
+          <span>Rigidez cuerda</span>
+          <input id="rope_stiffness" type="range" min="10" max="100" step="5" />
+          <output id="rope_stiffness-out"></output>
+        </label>
+      </section>
+
+      <section>
+        <h2>Anclaje</h2>
+        <div class="seg" id="anchor-seg">
+          <button data-mode="floating" class="seg-btn">Flotante</button>
+          <button data-mode="taskbar" class="seg-btn">Taskbar</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Skin</h2>
+        <div class="skins" id="skins"></div>
+        <label class="file">
+          <span>Cargar skin personalizada (PNG)</span>
+          <input id="custom-skin" type="file" accept="image/png,image/jpeg,image/svg+xml" />
+        </label>
+      </section>
+
+      <section>
+        <h2>Atajos de teclado (globales)</h2>
+        <p class="hint">
+          Formato: <code>CmdOrCtrl+Shift+F</code>. Edita y pulsa Aplicar.
+        </p>
+        <label class="row text">
+          <span>Mostrar / Ocultar</span>
+          <input id="sc_toggle" type="text" spellcheck="false" />
+        </label>
+        <label class="row text">
+          <span>Cortar / Reconectar</span>
+          <input id="sc_toggle_cut" type="text" spellcheck="false" />
+        </label>
+        <label class="row text">
+          <span>Resetear posición</span>
+          <input id="sc_reset" type="text" spellcheck="false" />
+        </label>
+        <label class="row text">
+          <span>Gravedad cero</span>
+          <input id="sc_zero_gravity" type="text" spellcheck="false" />
+        </label>
+        <button id="apply-shortcuts" class="primary">Aplicar atajos</button>
+        <p class="status" id="sc-status"></p>
+      </section>
+    </main>
+
+    <script type="module" src="settings.js"></script>
+  </body>
+</html>
