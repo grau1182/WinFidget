@@ -30,11 +30,15 @@ browser.
 
 PDF + HTML docs live under `docs/`:
 
-- `docs/guia/` — short feature & controls guide (`winfidget-guia.*`).
-- `docs/manuales/` — full user manual with diagrams of what each setting does
-  (`winfidget-manual.*`).
-- `docs/windows/` — step-by-step guide to run/build the Windows executable
-  (`winfidget-windows.*`).
+- **Feature & controls guide** (short):
+  [HTML](docs/guia/winfidget-guia.html) ·
+  [PDF](docs/guia/WinFidget-Guia.pdf)
+- **User manual** — every quality with diagrams of what each setting does:
+  [HTML](docs/manuales/winfidget-manual.html) ·
+  [PDF](docs/manuales/WinFidget-Manual.pdf)
+- **Windows build/run guide** — make the `.exe` / `.msi`:
+  [HTML](docs/windows/winfidget-windows.html) ·
+  [PDF](docs/windows/WinFidget-Windows.pdf)
 
 Regenerate any PDF from its HTML with the helper script (macOS, needs Chrome):
 
