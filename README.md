@@ -26,6 +26,22 @@ browser.
   - **Cut**: right click to detach the ball (it falls with gravity).
   - **Reconnect**: double click to re-tie the rope.
 
+## Documentation
+
+PDF + HTML docs live under `docs/`:
+
+- `docs/guia/` — short feature & controls guide (`winfidget-guia.*`).
+- `docs/manuales/` — full user manual with diagrams of what each setting does
+  (`winfidget-manual.*`).
+- `docs/windows/` — step-by-step guide to run/build the Windows executable
+  (`winfidget-windows.*`).
+
+Regenerate any PDF from its HTML with the helper script (macOS, needs Chrome):
+
+```bash
+bash scripts/gen-pdf.sh docs/manuales/winfidget-manual.html docs/manuales/WinFidget-Manual.pdf
+```
+
 ## Requirements
 
 - [Node.js](https://nodejs.org/) 18+
@@ -77,7 +93,10 @@ npm run build    # = tauri build  -> src-tauri/target/release/bundle/
 ```
 WinFidget/
 ├── package.json
-├── scripts/gen-icon.cjs          # dependency-free icon generator
+├── scripts/
+│   ├── gen-icon.cjs              # dependency-free icon generator
+│   └── gen-pdf.sh                # HTML -> PDF (headless Chrome)
+├── docs/                         # guia/ + manuales/ + windows/ (HTML + PDF)
 ├── .github/workflows/build-windows.yml
 ├── src-tauri/                    # Rust backend (Tauri v2)
 │   ├── Cargo.toml

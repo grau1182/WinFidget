@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>WinFidget - Manual de usuario</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 16mm 15mm;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+        color: #1f2430;
+        font-size: 12.5px;
+        line-height: 1.5;
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        color: #c0282d;
+        line-height: 1.2;
+      }
+      h1 {
+        font-size: 30px;
+        margin: 0 0 4px;
+      }
+      .subtitle {
+        color: #5b6472;
+        font-size: 14px;
+        margin: 0 0 16px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 24px 0 8px;
+        padding-bottom: 5px;
+        border-bottom: 2px solid #ffd9cf;
+        page-break-after: avoid;
+      }
+      h3 {
+        font-size: 14.5px;
+        color: #2f3744;
+        margin: 16px 0 4px;
+        page-break-after: avoid;
+      }
+      p {
+        margin: 6px 0;
+      }
+      .hero {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 18px 20px;
+        border: 1px solid #ffd9cf;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fff6f3, #fff);
+        margin-bottom: 8px;
+      }
+      .ball {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 32%, #ff8a5b, #ff5a4d 55%, #c0282d);
+        box-shadow: 0 6px 14px rgba(192, 40, 45, 0.35);
+        flex: 0 0 auto;
+        position: relative;
+      }
+      .ball::before {
+        content: "";
+        position: absolute;
+        top: -24px;
+        left: 50%;
+        width: 3px;
+        height: 24px;
+        background: #b9becb;
+        transform: translateX(-50%);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 10px 0;
+        font-size: 12px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 10px;
+        border-bottom: 1px solid #e7e9ef;
+        vertical-align: top;
+      }
+      th {
+        background: #fbece9;
+        color: #8d2a2c;
+        font-weight: 600;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+      code,
+      kbd {
+        background: #f1f2f6;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-family: "SF Mono", Consolas, monospace;
+        font-size: 11.5px;
+      }
+      kbd {
+        border: 1px solid #d4d8e0;
+        box-shadow: 0 1px 0 #d4d8e0;
+        white-space: nowrap;
+      }
+      ul {
+        margin: 6px 0 6px 0;
+        padding-left: 20px;
+      }
+      li {
+        margin: 3px 0;
+      }
+      .setting {
+        border: 1px solid #ececf2;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin: 12px 0;
+        page-break-inside: avoid;
+      }
+      .setting .meta {
+        font-size: 11px;
+        color: #8a93a3;
+        margin: 0 0 8px;
+      }
+      .compare {
+        display: flex;
+        gap: 12px;
+        margin: 8px 0 2px;
+      }
+      .panel {
+        flex: 1;
+        border: 1px solid #e7e9ef;
+        border-radius: 10px;
+        padding: 8px 8px 6px;
+        background: #fafbfc;
+        text-align: center;
+      }
+      .panel h4 {
+        margin: 0 0 4px;
+        font-size: 10.5px;
+        color: #8d2a2c;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .panel small {
+        color: #5b6472;
+        font-size: 10.5px;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .note {
+        background: #f6f8fb;
+        border-left: 4px solid #c0282d;
+        padding: 10px 14px;
+        border-radius: 0 8px 8px 0;
+        margin: 12px 0;
+        font-size: 12px;
+      }
+      .toc {
+        columns: 2;
+        font-size: 12px;
+        margin: 6px 0 4px;
+      }
+      .toc a {
+        color: #2f3744;
+        text-decoration: none;
+      }
+      .skin-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 10px 0;
+      }
+      .skin {
+        text-align: center;
+        font-size: 10.5px;
+        color: #5b6472;
+        width: 70px;
+      }
+      .swatch {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        margin: 0 auto 4px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+      }
+      .footer {
+        margin-top: 26px;
+        padding-top: 10px;
+        border-top: 1px solid #e7e9ef;
+        color: #8a93a3;
+        font-size: 10.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hero">
+      <div class="ball"></div>
+      <div>
+        <h1>WinFidget &mdash; Manual de usuario</h1>
+        <p class="subtitle">
+          Todas las cualidades de la app, sus controles y atajos, con dibujos de
+          qué cambia cada ajuste &middot; v0.2
+        </p>
+      </div>
+    </div>
+
+    <div class="toc">
+      <a href="#intro">1. Qué es y cómo funciona</a><br />
+      <a href="#raton">2. Controles con el ratón</a><br />
+      <a href="#bandeja">3. Bandeja del sistema</a><br />
+      <a href="#atajos">4. Atajos de teclado</a><br />
+      <a href="#fisica">5. Ajustes de física (con dibujos)</a><br />
+      <a href="#anclaje">6. Anclaje</a><br />
+      <a href="#escena">7. Escena y efectos</a><br />
+      <a href="#sonido">8. Sonido</a><br />
+      <a href="#skins">9. Skins</a><br />
+      <a href="#stats">10. Estadísticas</a><br />
+      <a href="#gif">11. Grabar GIF</a><br />
+      <a href="#persistencia">12. Dónde se guarda todo</a>
+    </div>
+
+    <h2 id="intro">1. Qué es y cómo funciona</h2>
+    <p>
+      <strong>WinFidget</strong> coloca una <strong>bola fidget atada a una
+      cuerda</strong> sobre todas tus ventanas, con física realista (integración
+      de Verlet). Sirve para mantener las manos ocupadas mientras trabajas. La
+      ventana es <strong>transparente, sin bordes y siempre visible</strong>, y
+      los clics <strong>atraviesan las zonas vacías</strong>: solo se capturan
+      sobre la bola o el punto de anclaje.
+    </p>
+
+    <h2 id="raton">2. Controles con el ratón</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 28%">Acción</th>
+          <th>Cómo se hace</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Agarrar y lanzar</td>
+          <td>
+            Mantén el <strong>clic izquierdo</strong> sobre la bola, muévela y
+            <strong>suéltala en movimiento</strong>: sale disparada con inercia y
+            rebota en los bordes de la pantalla.
+          </td>
+        </tr>
+        <tr>
+          <td>Dar un toque</td>
+          <td>
+            <strong>Clic rápido</strong> sobre la bola cuando está suelta (sin
+            cuerda): pega un saltito hacia arriba (tipo malabar). El lado por el
+            que tocas le da algo de dirección.
+          </td>
+        </tr>
+        <tr>
+          <td>Cortar / reconectar la cuerda</td>
+          <td><strong>Clic derecho</strong> sobre la bola: alterna entre cortar y volver a atar la cuerda.</td>
+        </tr>
+        <tr>
+          <td>Mover el anclaje</td>
+          <td>En modo <strong>Flotante</strong>, arrastra el nudo (el punto con anillo del que cuelga la cuerda).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="bandeja">3. Bandeja del sistema</h2>
+    <p>El icono de la bandeja (junto al reloj en Windows; barra de menús en macOS) abre un menú con:</p>
+    <table>
+      <thead>
+        <tr><th style="width: 34%">Opción</th><th>Qué hace</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mostrar / Ocultar</td><td>Alterna la visibilidad de la bola.</td></tr>
+        <tr><td>Abrir configuración</td><td>Abre la ventana del panel de ajustes.</td></tr>
+        <tr><td>Modo Zen</td><td>Activa/desactiva el modo relajación a pantalla completa.</td></tr>
+        <tr><td>Grabar GIF (3s)</td><td>Graba un clip y lo guarda como GIF en Descargas.</td></tr>
+        <tr><td>Modo anclaje: Flotante / Taskbar</td><td>Cambia dónde se ancla la cuerda.</td></tr>
+        <tr><td>Resetear posición</td><td>Devuelve anclaje y bola a su posición inicial.</td></tr>
+        <tr><td>Salir</td><td>Cierra la aplicación.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="atajos">4. Atajos de teclado (globales)</h2>
+    <p>Funcionan en todo el sistema y son <strong>editables</strong> en el panel de configuración. Valores por defecto:</p>
+    <table>
+      <thead>
+        <tr><th style="width: 42%">Atajo por defecto</th><th>Acción</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><kbd>Ctrl/Cmd + Shift + F</kbd></td><td>Mostrar / Ocultar la bola</td></tr>
+        <tr><td><kbd>Ctrl/Cmd + Shift + X</kbd></td><td>Cortar / Reconectar la cuerda</td></tr>
+        <tr><td><kbd>Ctrl/Cmd + Shift + R</kbd></td><td>Resetear posición</td></tr>
+        <tr><td><kbd>Ctrl/Cmd + Shift + G</kbd></td><td>Activar / desactivar gravedad cero</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Salir del modo Zen (cuando está activo)</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="fisica">5. Ajustes de física (con dibujos)</h2>
+    <p>Todos se cambian con sliders en la sección <em>Física</em> del panel y se aplican en tiempo real.</p>
+
+    <div class="setting">
+      <h3>Gravedad</h3>
+      <p class="meta">Rango 0&ndash;6000 &middot; por defecto 2600. Fuerza con la que cae la bola. A 0 = ingravidez (flota).</p>
+      <div class="compare">
+        <div class="panel">
+          <h4>Baja</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <circle cx="150" cy="55" r="18" fill="#ff5a4d" />
+            <circle cx="143" cy="48" r="6" fill="#ffc3b4" opacity="0.8" />
+            <path d="M150 80 l0 22" stroke="#9aa3b2" stroke-width="3" marker-end="url(#arrowS)" />
+            <defs>
+              <marker id="arrowS" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#9aa3b2" /></marker>
+            </defs>
+          </svg>
+          <small>Cae despacio, flota más</small>
+        </div>
+        <div class="panel">
+          <h4>Alta</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <circle cx="150" cy="100" r="18" fill="#ff5a4d" />
+            <circle cx="143" cy="93" r="6" fill="#ffc3b4" opacity="0.8" />
+            <path d="M150 30 l0 45" stroke="#c0282d" stroke-width="5" marker-end="url(#arrowL)" />
+            <defs>
+              <marker id="arrowL" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c0282d" /></marker>
+            </defs>
+          </svg>
+          <small>Cae rápido y pesado</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting">
+      <h3>Rebote</h3>
+      <p class="meta">Rango 0&ndash;95% &middot; por defecto 55%. Elasticidad al chocar con los bordes: cuánta velocidad conserva tras el golpe.</p>
+      <div class="compare">
+        <div class="panel">
+          <h4>Bajo</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <line x1="20" y1="120" x2="280" y2="120" stroke="#cfd5df" stroke-width="2" />
+            <path d="M30 120 Q70 70 110 120 Q140 95 170 120 Q190 110 210 120" fill="none" stroke="#9aa3b2" stroke-width="2.5" stroke-dasharray="4 3" />
+            <circle cx="210" cy="114" r="9" fill="#ff5a4d" />
+          </svg>
+          <small>Rebotes que mueren enseguida</small>
+        </div>
+        <div class="panel">
+          <h4>Alto</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <line x1="20" y1="120" x2="280" y2="120" stroke="#cfd5df" stroke-width="2" />
+            <path d="M30 120 Q70 25 110 120 Q150 30 190 120 Q230 35 270 120" fill="none" stroke="#c0282d" stroke-width="2.5" stroke-dasharray="4 3" />
+            <circle cx="270" cy="114" r="9" fill="#ff5a4d" />
+          </svg>
+          <small>Rebotes altos y duraderos</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting">
+      <h3>Fricción del aire</h3>
+      <p class="meta">Rango 0&ndash;100% &middot; por defecto ~20%. Resistencia que frena el movimiento mientras vuela.</p>
+      <div class="compare">
+        <div class="panel">
+          <h4>Baja</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <path d="M30 70 C100 30, 200 110, 275 70" fill="none" stroke="#9aa3b2" stroke-width="2.5" stroke-dasharray="4 3" />
+            <circle cx="275" cy="70" r="9" fill="#ff5a4d" />
+          </svg>
+          <small>Se desliza lejos, casi sin frenar</small>
+        </div>
+        <div class="panel">
+          <h4>Alta</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <path d="M30 70 C70 45, 110 95, 135 72" fill="none" stroke="#c0282d" stroke-width="2.5" stroke-dasharray="4 3" />
+            <circle cx="135" cy="72" r="9" fill="#ff5a4d" />
+          </svg>
+          <small>Se frena pronto, movimiento "espeso"</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting">
+      <h3>Fuerza de lanzamiento</h3>
+      <p class="meta">Rango 30&ndash;250% &middot; por defecto 100%. Multiplica la velocidad con la que sale la bola al soltarla.</p>
+      <div class="compare">
+        <div class="panel">
+          <h4>Baja (50%)</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <circle cx="90" cy="80" r="12" fill="#ff5a4d" />
+            <path d="M104 76 l40 -16" stroke="#9aa3b2" stroke-width="3" marker-end="url(#arrowS2)" />
+            <defs><marker id="arrowS2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#9aa3b2" /></marker></defs>
+          </svg>
+          <small>Lanzamiento corto y suave</small>
+        </div>
+        <div class="panel">
+          <h4>Alta (200%)</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <circle cx="60" cy="95" r="12" fill="#ff5a4d" />
+            <path d="M74 90 l150 -55" stroke="#c0282d" stroke-width="5" marker-end="url(#arrowL2)" />
+            <defs><marker id="arrowL2" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c0282d" /></marker></defs>
+          </svg>
+          <small>Sale disparada con fuerza</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting">
+      <h3>Longitud de la cuerda</h3>
+      <p class="meta">Rango 80&ndash;600 px &middot; por defecto 264. Largo total de la cuerda de la que cuelga la bola.</p>
+      <div class="compare">
+        <div class="panel">
+          <h4>Corta</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <circle cx="150" cy="20" r="5" fill="#9aa3b2" />
+            <line x1="150" y1="20" x2="150" y2="55" stroke="#cfd5df" stroke-width="3" />
+            <circle cx="150" cy="70" r="15" fill="#ff5a4d" />
+          </svg>
+          <small>La bola queda cerca del anclaje</small>
+        </div>
+        <div class="panel">
+          <h4>Larga</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <circle cx="150" cy="20" r="5" fill="#9aa3b2" />
+            <line x1="150" y1="20" x2="150" y2="100" stroke="#cfd5df" stroke-width="3" />
+            <circle cx="150" cy="115" r="15" fill="#ff5a4d" />
+          </svg>
+          <small>Cuelga mucho más abajo</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting">
+      <h3>Rigidez de la cuerda</h3>
+      <p class="meta">Rango 10&ndash;100% &middot; por defecto 90%. Cuánto se estira/cede la cuerda al tirar de ella.</p>
+      <div class="compare">
+        <div class="panel">
+          <h4>Baja</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <circle cx="120" cy="20" r="5" fill="#9aa3b2" />
+            <path d="M120 20 C95 55, 175 70, 150 95" fill="none" stroke="#cfd5df" stroke-width="3" />
+            <circle cx="150" cy="108" r="14" fill="#ff5a4d" />
+          </svg>
+          <small>Cuerda elástica, se comba</small>
+        </div>
+        <div class="panel">
+          <h4>Alta</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <circle cx="150" cy="20" r="5" fill="#9aa3b2" />
+            <line x1="150" y1="20" x2="150" y2="95" stroke="#cfd5df" stroke-width="3" />
+            <circle cx="150" cy="108" r="14" fill="#ff5a4d" />
+          </svg>
+          <small>Cuerda tensa, casi rígida</small>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="anclaje">6. Anclaje</h2>
+    <p>Define desde dónde cuelga la cuerda. Se cambia desde el panel o la bandeja.</p>
+    <div class="compare">
+      <div class="panel">
+        <h4>Flotante</h4>
+        <svg viewBox="0 0 300 140">
+          <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+          <circle cx="150" cy="45" r="7" fill="#9aa3b2" />
+          <circle cx="150" cy="45" r="12" fill="none" stroke="#c0282d" stroke-width="1.5" />
+          <line x1="150" y1="52" x2="150" y2="90" stroke="#cfd5df" stroke-width="3" />
+          <circle cx="150" cy="103" r="14" fill="#ff5a4d" />
+        </svg>
+        <small>Nudo movible: arrástralo donde quieras</small>
+      </div>
+      <div class="panel">
+        <h4>Taskbar</h4>
+        <svg viewBox="0 0 300 140">
+          <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+          <rect x="5" y="116" width="290" height="19" rx="0" fill="#e7e9ef" />
+          <circle cx="150" cy="118" r="6" fill="#9aa3b2" />
+          <line x1="150" y1="118" x2="150" y2="78" stroke="#cfd5df" stroke-width="3" />
+          <circle cx="150" cy="64" r="14" fill="#ff5a4d" />
+        </svg>
+        <small>Anclada al borde inferior (barra de tareas)</small>
+      </div>
+    </div>
+
+    <h2 id="escena">7. Escena y efectos</h2>
+
+    <div class="setting">
+      <h3>Número de bolas (1 a 3)</h3>
+      <p class="meta">Cada bola tiene su propia cuerda y skin. Las bolas <strong>colisionan entre sí</strong>.</p>
+      <div class="compare">
+        <div class="panel">
+          <h4>1 bola</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <circle cx="150" cy="20" r="5" fill="#9aa3b2" />
+            <line x1="150" y1="20" x2="150" y2="80" stroke="#cfd5df" stroke-width="3" />
+            <circle cx="150" cy="95" r="16" fill="#ff5a4d" />
+          </svg>
+          <small>La clásica</small>
+        </div>
+        <div class="panel">
+          <h4>3 bolas</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <circle cx="90" cy="20" r="4" fill="#9aa3b2" /><line x1="90" y1="20" x2="90" y2="72" stroke="#cfd5df" stroke-width="3" /><circle cx="90" cy="86" r="15" fill="#ff5a4d" />
+            <circle cx="150" cy="20" r="4" fill="#9aa3b2" /><line x1="150" y1="20" x2="150" y2="80" stroke="#cfd5df" stroke-width="3" /><circle cx="150" cy="95" r="15" fill="#19c4d6" />
+            <circle cx="210" cy="20" r="4" fill="#9aa3b2" /><line x1="210" y1="20" x2="210" y2="72" stroke="#cfd5df" stroke-width="3" /><circle cx="210" cy="86" r="15" fill="#7ab8ff" />
+          </svg>
+          <small>Tres bolas que chocan entre ellas</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting">
+      <h3>Partículas (chispas y estela)</h3>
+      <p class="meta">Activa/desactiva los efectos visuales: chispas al rebotar/chocar y una estela detrás de la bola.</p>
+      <div class="compare">
+        <div class="panel">
+          <h4>Desactivadas</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <circle cx="180" cy="80" r="16" fill="#ff5a4d" />
+          </svg>
+          <small>Solo la bola</small>
+        </div>
+        <div class="panel">
+          <h4>Activadas</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <circle cx="80" cy="80" r="6" fill="#ffd2c8" /><circle cx="110" cy="80" r="8" fill="#ffb3a3" /><circle cx="145" cy="80" r="11" fill="#ff8a78" />
+            <circle cx="180" cy="80" r="16" fill="#ff5a4d" />
+            <circle cx="205" cy="58" r="2.5" fill="#ffb020" /><circle cx="215" cy="70" r="2" fill="#ffb020" /><circle cx="210" cy="92" r="2.5" fill="#ffb020" /><circle cx="200" cy="100" r="2" fill="#ffb020" />
+          </svg>
+          <small>Estela + chispas</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting">
+      <h3>Modo Zen</h3>
+      <p class="meta">Oscurece el fondo a pantalla completa, <strong>ralentiza la física</strong> y captura todo (la ventana deja de ser "atravesable"). Se sale con <kbd>Esc</kbd>.</p>
+      <div class="compare">
+        <div class="panel">
+          <h4>Normal</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <text x="150" y="40" text-anchor="middle" font-size="11" fill="#b9becb">tus ventanas se ven detrás</text>
+            <circle cx="150" cy="90" r="16" fill="#ff5a4d" />
+          </svg>
+          <small>Fondo transparente</small>
+        </div>
+        <div class="panel">
+          <h4>Zen</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#0a0c14" stroke="#222838" />
+            <circle cx="150" cy="80" r="18" fill="#ff5a4d" />
+            <circle cx="143" cy="73" r="6" fill="#ffc3b4" opacity="0.7" />
+            <text x="150" y="124" text-anchor="middle" font-size="10" fill="#5b6472">física lenta &middot; pausa</text>
+          </svg>
+          <small>Fondo oscuro y movimiento lento</small>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="sonido">8. Sonido</h2>
+    <p>
+      Los efectos (rebote, choque entre bolas, corte de cuerda y un "whoosh" al
+      lanzar) están <strong>sintetizados</strong> en tiempo real, sin archivos de
+      audio. Controles: <strong>Volumen</strong> (0&ndash;100%) y
+      <strong>Silenciar</strong>.
+    </p>
+
+    <h2 id="skins">9. Skins</h2>
+    <p>10 skins incluidas y carga de una imagen propia (<code>PNG/JPG/SVG</code>). La primera bola usa la skin elegida; las bolas extra alternan otras para distinguirlas.</p>
+    <div class="skin-grid">
+      <div class="skin"><div class="swatch" style="background: radial-gradient(circle at 35% 32%, #ff8a5b, #ff5a4d 55%, #c0282d)"></div>Clásica</div>
+      <div class="skin"><div class="swatch" style="background: radial-gradient(circle at 35% 32%, #51f0ff, #19c4d6 55%, #0a7d8c); box-shadow: 0 0 10px #19f0ff"></div>Neón</div>
+      <div class="skin"><div class="swatch" style="background: radial-gradient(circle at 35% 32%, #7ab8ff, #3a6bd6 60%, #243f8c)"></div>Planeta</div>
+      <div class="skin"><div class="swatch" style="background: #fff; border: 2px solid #222"></div>Balón</div>
+      <div class="skin"><div class="swatch" style="background: #111"></div>Bola 8</div>
+      <div class="skin"><div class="swatch" style="background: conic-gradient(#ff5a4d 0 25%, #ffd23f 0 50%, #19c4d6 0 75%, #7ad06a 0)"></div>Pelota playa</div>
+      <div class="skin"><div class="swatch" style="background: repeating-conic-gradient(#ff5a4d 0 25%, #c0282d 0 50%) 50%/12px 12px"></div>Pixel</div>
+      <div class="skin"><div class="swatch" style="background: #ffd23f; display: flex; align-items: center; justify-content: center; font-size: 24px">🙂</div>Emoji 🙂</div>
+      <div class="skin"><div class="swatch" style="background: #ffe; display: flex; align-items: center; justify-content: center; font-size: 24px">🔥</div>Emoji 🔥</div>
+      <div class="skin"><div class="swatch" style="background: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px">⭐</div>Emoji ⭐</div>
+      <div class="skin"><div class="swatch" style="background: linear-gradient(135deg, #ddd, #999); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #555">PNG</div>Personal.</div>
+    </div>
+
+    <h2 id="stats">10. Estadísticas</h2>
+    <p>El panel muestra un resumen de uso que se va guardando solo:</p>
+    <ul>
+      <li><strong>Tiempo fidgeteando</strong>: tiempo que pasas interactuando con la bola.</li>
+      <li><strong>Lanzamientos</strong>: veces que la has lanzado con fuerza.</li>
+      <li><strong>Toques</strong>: golpecitos hacia arriba con la bola suelta.</li>
+      <li><strong>Rebotes</strong>: choques contra los bordes.</li>
+      <li><strong>Cortes</strong>: veces que has cortado la cuerda.</li>
+      <li><strong>Velocidad máxima</strong>: la mayor velocidad alcanzada (px/s).</li>
+    </ul>
+
+    <h2 id="gif">11. Grabar GIF</h2>
+    <p>
+      El botón <strong>"Grabar GIF (3s)"</strong> (panel o bandeja) graba unos 3
+      segundos de animación sobre un fondo oscuro y guarda un archivo
+      <code>winfidget-&lt;fecha&gt;.gif</code> en tu carpeta de
+      <strong>Descargas</strong>. Mientras graba verás un indicador
+      <strong>REC</strong> en la parte superior.
+    </p>
+
+    <h2 id="persistencia">12. Dónde se guarda todo</h2>
+    <p>Los ajustes y las estadísticas se guardan automáticamente en la carpeta de configuración de la app:</p>
+    <ul>
+      <li><code>settings.json</code> &mdash; toda la configuración (física, skin, anclaje, atajos, sonido, etc.).</li>
+      <li><code>stats.json</code> &mdash; las estadísticas de uso.</li>
+    </ul>
+    <p>En Windows suele estar en <code>%APPDATA%\com.winfidget.app</code>; en macOS, en <code>~/Library/Application Support/com.winfidget.app</code>.</p>
+
+    <div class="note">
+      <strong>Consejo:</strong> para un "tirachinas" muy dinámico, sube
+      <em>Rebote</em> (~80%) y <em>Fuerza de lanzamiento</em> (~180%) y baja la
+      <em>Fricción del aire</em>. Para algo relajante, activa el <em>Modo Zen</em>
+      y baja la <em>Gravedad</em>.
+    </div>
+
+    <div class="footer">
+      WinFidget v0.2 &middot; Manual de usuario generado automáticamente. Para la
+      guía resumida de funcionalidades, consulta <code>docs/guia/</code>; para
+      compilar en Windows, <code>docs/windows/</code>.
+    </div>
+  </body>
+</html>

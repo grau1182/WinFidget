@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>WinFidget - Compilar y ejecutar en Windows</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 16mm 15mm;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+        color: #1f2430;
+        font-size: 12.5px;
+        line-height: 1.55;
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        color: #1e5a96;
+        line-height: 1.2;
+      }
+      h1 {
+        font-size: 28px;
+        margin: 0 0 4px;
+      }
+      .subtitle {
+        color: #5b6472;
+        font-size: 14px;
+        margin: 0 0 16px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 24px 0 8px;
+        padding-bottom: 5px;
+        border-bottom: 2px solid #cfe2f7;
+        page-break-after: avoid;
+      }
+      h3 {
+        font-size: 14.5px;
+        color: #2f3744;
+        margin: 16px 0 4px;
+        page-break-after: avoid;
+      }
+      p {
+        margin: 6px 0;
+      }
+      .hero {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 18px 20px;
+        border: 1px solid #cfe2f7;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #f3f8ff, #fff);
+        margin-bottom: 8px;
+      }
+      .winlogo {
+        width: 56px;
+        height: 56px;
+        flex: 0 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 5px;
+      }
+      .winlogo span {
+        background: #19a0e8;
+        border-radius: 3px;
+      }
+      code,
+      kbd {
+        background: #eef1f6;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-family: "SF Mono", Consolas, monospace;
+        font-size: 11.5px;
+      }
+      pre {
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 12px 14px;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-family: "SF Mono", Consolas, monospace;
+        font-size: 11.5px;
+        line-height: 1.5;
+        margin: 8px 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      pre .c {
+        color: #7dd3fc;
+      }
+      pre .g {
+        color: #86efac;
+      }
+      ul,
+      ol {
+        margin: 6px 0;
+        padding-left: 22px;
+      }
+      li {
+        margin: 4px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 10px 0;
+        font-size: 12px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 10px;
+        border-bottom: 1px solid #e7e9ef;
+        vertical-align: top;
+      }
+      th {
+        background: #eaf3fc;
+        color: #1e5a96;
+        font-weight: 600;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+      .step {
+        border: 1px solid #e3eefb;
+        border-left: 4px solid #19a0e8;
+        border-radius: 0 10px 10px 0;
+        padding: 10px 14px;
+        margin: 10px 0;
+        page-break-inside: avoid;
+      }
+      .step .n {
+        display: inline-block;
+        background: #19a0e8;
+        color: #fff;
+        font-weight: 700;
+        border-radius: 999px;
+        width: 22px;
+        height: 22px;
+        text-align: center;
+        line-height: 22px;
+        margin-right: 6px;
+        font-size: 12px;
+      }
+      .note {
+        background: #f6f8fb;
+        border-left: 4px solid #19a0e8;
+        padding: 10px 14px;
+        border-radius: 0 8px 8px 0;
+        margin: 12px 0;
+        font-size: 12px;
+      }
+      .warn {
+        background: #fff7ed;
+        border-left: 4px solid #f59e0b;
+        padding: 10px 14px;
+        border-radius: 0 8px 8px 0;
+        margin: 12px 0;
+        font-size: 12px;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 9.5px;
+        font-weight: 700;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: #d1fae5;
+        color: #047857;
+        vertical-align: middle;
+      }
+      .footer {
+        margin-top: 26px;
+        padding-top: 10px;
+        border-top: 1px solid #e7e9ef;
+        color: #8a93a3;
+        font-size: 10.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hero">
+      <div class="winlogo"><span></span><span></span><span></span><span></span></div>
+      <div>
+        <h1>Compilar y ejecutar WinFidget en Windows</h1>
+        <p class="subtitle">Guía paso a paso &middot; stack Tauri (Rust + WebView) &middot; v0.2</p>
+      </div>
+    </div>
+
+    <h2>Antes de empezar: cómo funciona el multiplataforma</h2>
+    <p>
+      WinFidget usa <strong>Tauri</strong>: el backend está en <strong>Rust</strong>
+      y la interfaz es HTML/Canvas que se muestra con el <strong>WebView nativo</strong>
+      del sistema (WebView2 en Windows, WKWebView en macOS). El mismo código fuente
+      vale para todas las plataformas, pero <strong>el ejecutable hay que compilarlo
+      en (o para) cada sistema</strong>.
+    </p>
+    <p>Tienes dos caminos para obtener un <code>.exe</code>/<code>.msi</code> de Windows:</p>
+    <ul>
+      <li><strong>Opción A</strong> &mdash; Compilar en una máquina Windows <span class="badge">recomendado</span></li>
+      <li><strong>Opción B</strong> &mdash; Compilar sin Windows, en la nube con GitHub Actions (el proyecto ya lo trae preparado)</li>
+    </ul>
+    <div class="warn">
+      <strong>Importante:</strong> compilar la versión de Windows <em>desde macOS</em>
+      (cross-compilation) no es práctico con Tauri (necesita el SDK y enlazador de
+      Windows). Usa la Opción A o la Opción B.
+    </div>
+
+    <h2>Opción A &mdash; Compilar en Windows</h2>
+
+    <h3>Requisitos previos</h3>
+    <table>
+      <thead>
+        <tr><th style="width: 30%">Herramienta</th><th>Para qué / cómo</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Windows 10/11 (64 bits)</td>
+          <td>Sistema base.</td>
+        </tr>
+        <tr>
+          <td>Microsoft C++ Build Tools</td>
+          <td>
+            Compilador MSVC y SDK de Windows. Instala <em>"Visual Studio Build
+            Tools"</em> y marca la carga de trabajo <strong>"Desarrollo para el
+            escritorio con C++"</strong> (incluye MSVC v143 y el Windows 11 SDK).
+          </td>
+        </tr>
+        <tr>
+          <td>Rust (rustup)</td>
+          <td>Desde <code>https://rustup.rs</code>. Usa la toolchain estable <code>x86_64-pc-windows-msvc</code> (la de por defecto en Windows).</td>
+        </tr>
+        <tr>
+          <td>Node.js LTS (≥ 18)</td>
+          <td>Desde <code>https://nodejs.org</code>. Incluye <code>npm</code>.</td>
+        </tr>
+        <tr>
+          <td>WebView2 Runtime</td>
+          <td>Ya viene en Windows 11 y Windows 10 reciente. Si falta, instala el "Evergreen WebView2 Runtime" de Microsoft.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Pasos</h3>
+
+    <div class="step">
+      <p><span class="n">1</span><strong>Comprueba que tienes todo.</strong> Abre <em>PowerShell</em> y verifica las versiones:</p>
+      <pre><span class="c"># Deben responder con un número de versión</span>
+rustc --version
+cargo --version
+node --version
+npm --version</pre>
+    </div>
+
+    <div class="step">
+      <p><span class="n">2</span><strong>Consigue el código.</strong> Clónalo con git o copia la carpeta del proyecto al PC con Windows:</p>
+      <pre>git clone &lt;url-del-repositorio&gt; WinFidget
+cd WinFidget</pre>
+    </div>
+
+    <div class="step">
+      <p><span class="n">3</span><strong>Instala las dependencias del frontend:</strong></p>
+      <pre>npm install</pre>
+    </div>
+
+    <div class="step">
+      <p><span class="n">4</span><strong>(Opcional) Pruébala en modo desarrollo</strong> antes de empaquetar. Compila y abre la app con recarga:</p>
+      <pre>npm run tauri dev</pre>
+      <p>La primera vez Rust tarda un poco en compilar. Aparecerá la bola sobre el escritorio y el icono en la bandeja.</p>
+    </div>
+
+    <div class="step">
+      <p><span class="n">5</span><strong>Genera el ejecutable y los instaladores:</strong></p>
+      <pre>npm run tauri build</pre>
+      <p>Esto compila en modo <em>release</em> y crea los paquetes definidos en <code>tauri.conf.json</code> (<code>msi</code> y <code>nsis</code>).</p>
+    </div>
+
+    <div class="step">
+      <p><span class="n">6</span><strong>Recoge los archivos.</strong> Al terminar los encontrarás en:</p>
+      <pre><span class="c"># Ejecutable suelto (portable)</span>
+src-tauri\target\release\WinFidget.exe
+
+<span class="c"># Instalador MSI (WiX)</span>
+src-tauri\target\release\bundle\msi\WinFidget_0.2.0_x64_en-US.msi
+
+<span class="c"># Instalador EXE (NSIS)</span>
+src-tauri\target\release\bundle\nsis\WinFidget_0.2.0_x64-setup.exe</pre>
+      <p>(El número de versión del nombre seguirá al de <code>tauri.conf.json</code>.)</p>
+    </div>
+
+    <h3>Cómo ejecutarla</h3>
+    <ul>
+      <li><strong>Portable:</strong> doble clic en <code>WinFidget.exe</code> (no instala nada).</li>
+      <li><strong>Instalada:</strong> ejecuta el <code>.msi</code> o el <code>-setup.exe</code>; quedará en el menú Inicio y se podrá desinstalar desde "Aplicaciones".</li>
+      <li>La app vive en la <strong>bandeja del sistema</strong> (junto al reloj). Haz clic en su icono para el menú; ahí está "Abrir configuración".</li>
+    </ul>
+
+    <h2>Opción B &mdash; Compilar sin Windows (GitHub Actions)</h2>
+    <p>
+      El repositorio incluye un flujo de trabajo
+      (<code>.github/workflows/build-windows.yml</code>) que compila en un runner
+      <strong>windows-latest</strong> en la nube y sube los instaladores como
+      artefactos. Así obtienes el <code>.exe</code>/<code>.msi</code> sin tener
+      Windows.
+    </p>
+    <ol>
+      <li>Sube el proyecto a un repositorio de <strong>GitHub</strong>.</li>
+      <li>
+        Lanza el flujo: ve a la pestaña <strong>Actions</strong> &rarr; "Build
+        Windows Installer" &rarr; <strong>Run workflow</strong>
+        (<code>workflow_dispatch</code>). También se ejecuta solo al hacer push a
+        la rama <code>main</code> o al publicar una etiqueta <code>v*</code>.
+      </li>
+      <li>Cuando termine (verde), abre la ejecución y descarga el artefacto <strong>winfidget-windows-installers</strong>, que contiene el <code>.msi</code> y el <code>-setup.exe</code>.</li>
+    </ol>
+    <div class="warn">
+      <strong>Ojo con la rama:</strong> este repositorio está en la rama
+      <code>master</code>, pero el disparo automático del flujo está configurado
+      para <code>main</code>. Tienes tres salidas: usar <strong>Run workflow</strong>
+      manual (funciona en cualquier rama), renombrar tu rama a <code>main</code>, o
+      cambiar <code>branches: ["main"]</code> por <code>["master"]</code> en el YAML.
+    </div>
+
+    <h3>Crear una descarga pública (release)</h3>
+    <p>
+      El flujo usa <code>tauri-action</code>, que puede publicar una
+      <strong>Release</strong> de GitHub con los instaladores adjuntos al empujar
+      una etiqueta de versión:
+    </p>
+    <pre>git tag v0.2.0
+git push origin v0.2.0</pre>
+    <p>Tras unos minutos tendrás una página de Release con el <code>.msi</code> y el <code>.exe</code> listos para descargar.</p>
+
+    <h2>Solución de problemas</h2>
+    <table>
+      <thead>
+        <tr><th style="width: 38%">Síntoma</th><th>Solución</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>link.exe</code> no encontrado / error de "linker"</td>
+          <td>Faltan los C++ Build Tools. Instálalos con la carga "Desarrollo para el escritorio con C++" y reinicia la terminal.</td>
+        </tr>
+        <tr>
+          <td>La ventana sale en blanco o no abre</td>
+          <td>Falta el <strong>WebView2 Runtime</strong>: instala el Evergreen Runtime de Microsoft.</td>
+        </tr>
+        <tr>
+          <td>Windows SmartScreen avisa al abrir el .exe</td>
+          <td>Es normal en binarios sin firma de código: pulsa "Más información" &rarr; "Ejecutar de todas formas". Para evitarlo habría que firmar el ejecutable.</td>
+        </tr>
+        <tr>
+          <td><code>npm run tauri</code> no existe</td>
+          <td>Ejecuta <code>npm install</code> primero (instala el CLI de Tauri declarado en <code>package.json</code>).</td>
+        </tr>
+        <tr>
+          <td>La compilación de Rust es muy lenta la primera vez</td>
+          <td>Es normal: compila todas las dependencias. Las siguientes builds reutilizan la caché y son mucho más rápidas.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <strong>Resumen exprés (en Windows con todo instalado):</strong>
+      <pre>npm install
+npm run tauri build</pre>
+      y recoge el instalador en <code>src-tauri\target\release\bundle\</code>.
+    </div>
+
+    <div class="footer">
+      WinFidget v0.2 &middot; Guía de compilación para Windows generada
+      automáticamente. Manual de uso en <code>docs/manuales/</code>; guía de
+      funcionalidades en <code>docs/guia/</code>.
+    </div>
+  </body>
+</html>
