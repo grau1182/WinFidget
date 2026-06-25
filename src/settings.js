@@ -81,6 +81,7 @@ bindSlider("gravity", (v) => String(v), (v) => emitConfig({ gravity: v }));
 bindSlider("bounce", (v) => `${v}%`, (v) => emitConfig({ bounce: v / 100 }));
 bindSlider("friction", (v) => `${v}%`, (v) => emitConfig({ drag: frictionToDrag(v) }));
 bindSlider("throw_power", (v) => `${v}%`, (v) => emitConfig({ throw_power: v / 100 }));
+bindSlider("tap_power", (v) => `${v}%`, (v) => emitConfig({ tap_power: v / 100 }));
 bindSlider("rope_length", (v) => `${v}px`, (v) => emitConfig({ rope_length: v }));
 bindSlider("rope_stiffness", (v) => `${v}%`, (v) => emitConfig({ rope_stiffness: v / 100 }));
 bindSlider("ball_count", (v) => String(v), (v) => emitConfig({ ball_count: v }));
@@ -90,6 +91,14 @@ bindSlider("sound_volume", (v) => `${v}%`, (v) => emitConfig({ sound_volume: v /
 $("particles").addEventListener("change", (e) => emitConfig({ particles: e.target.checked }));
 $("zen").addEventListener("change", (e) => emitConfig({ zen: e.target.checked }));
 $("sound_muted").addEventListener("change", (e) => emitConfig({ sound_muted: e.target.checked }));
+
+// --- Diagnostics (runtime only, not persisted) ---
+$("debug_overlay").addEventListener("change", (e) => {
+  if (TAURI) TAURI.event.emit("set-debug", e.target.checked).catch(() => {});
+});
+$("force_capture").addEventListener("change", (e) => {
+  if (TAURI) TAURI.event.emit("set-force-capture", e.target.checked).catch(() => {});
+});
 
 // --- Record GIF ---
 $("record-gif").addEventListener("click", () => {
@@ -170,6 +179,10 @@ function populate(cfg) {
   const tp = Math.round((cfg.throw_power ?? 1) * 100);
   $("throw_power").value = tp;
   $("throw_power-out").textContent = `${tp}%`;
+
+  const tap = Math.round((cfg.tap_power ?? 1) * 100);
+  $("tap_power").value = tap;
+  $("tap_power-out").textContent = `${tap}%`;
 
   $("ball_count").value = cfg.ball_count ?? 1;
   $("ball_count-out").textContent = String(cfg.ball_count ?? 1);

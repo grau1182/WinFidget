@@ -30,6 +30,7 @@ const config = {
   rope_length: 264,
   rope_stiffness: 0.9,
   throw_power: 1,
+  tap_power: 1,
   skin: "classic",
   custom_skin: null,
   shortcuts: {},
@@ -497,8 +498,9 @@ window.addEventListener("contextmenu", (e) => {
 // on where (relative to its centre) it was tapped.
 function tapHop(entry, clickX) {
   const p = entry.ball.point;
-  const hx = clamp((p.x - clickX) * 12, -380, 380);
-  p.setVelocity(hx * FIXED_DT, -TAP_UP * FIXED_DT);
+  const power = config.tap_power ?? 1;
+  const hx = clamp((p.x - clickX) * 12 * power, -380 * power, 380 * power);
+  p.setVelocity(hx * FIXED_DT, -TAP_UP * power * FIXED_DT);
   if (config.particles) {
     particles.burst(p.x, p.y + entry.ball.radius * 0.7, entry.color, 8);
   }
@@ -693,8 +695,14 @@ if (TAURI) {
     if (ignoring === value) return;
     ignoring = value;
     try {
-      await appWindow.setIgnoreCursorEvents(value);
-    } catch (_) {}
+      // Custom command: on Windows this toggles only WS_EX_TRANSPARENT (no
+      // surface recomposition), which avoids the transparent-overlay flicker.
+      await TAURI.core.invoke("set_click_through", { ignore: value });
+    } catch (_) {
+      try {
+        await appWindow.setIgnoreCursorEvents(value);
+      } catch (_) {}
+    }
   }
 
   async function refreshWindowMetrics() {
@@ -720,8 +728,9 @@ if (TAURI) {
     return false;
   }
 
-  // Optional debug HUD (toggle with F2): shows the mapped cursor vs ball.
+  // Diagnostics (toggled from the Settings window).
   let debugHud = false;
+  let forceCapture = false; // when true, the window always captures the cursor
   let debugEl = null;
   function updateDebug(cx, cy, interactive) {
     if (!debugEl) {
@@ -743,10 +752,6 @@ if (TAURI) {
       `view: ${viewW}x${viewH}\n` +
       `interactive: ${interactive}  ignore: ${ignoring}`;
   }
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "F2") debugHud = !debugHud;
-  });
-
   refreshWindowMetrics();
   appWindow.onMoved(refreshWindowMetrics);
   appWindow.onResized(refreshWindowMetrics);
@@ -756,9 +761,13 @@ if (TAURI) {
     const cx = (event.payload.x - winOffset.x) / scale;
     const cy = (event.payload.y - winOffset.y) / scale;
     const now = performance.now();
-    if (isInteractive(cx, cy)) interactiveUntil = now + INTERACTIVE_GRACE;
-    setIgnore(now >= interactiveUntil);
-    if (debugHud) updateDebug(cx, cy, now < interactiveUntil);
+    if (forceCapture) {
+      setIgnore(false);
+    } else {
+      if (isInteractive(cx, cy)) interactiveUntil = now + INTERACTIVE_GRACE;
+      setIgnore(now >= interactiveUntil);
+    }
+    if (debugHud) updateDebug(cx, cy, !ignoring);
   });
 
   TAURI.event.listen("set-anchor-mode", (event) => setAnchorMode(event.payload));
@@ -770,6 +779,12 @@ if (TAURI) {
   TAURI.event.listen("apply-config", (event) => {
     applyConfig(event.payload || {});
     saveSettings();
+  });
+  TAURI.event.listen("set-debug", (event) => {
+    debugHud = !!event.payload;
+  });
+  TAURI.event.listen("set-force-capture", (event) => {
+    forceCapture = !!event.payload;
   });
 
   loadStats();

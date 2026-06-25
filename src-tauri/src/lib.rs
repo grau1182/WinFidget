@@ -48,6 +48,7 @@ struct Settings {
     rope_length: f64,
     rope_stiffness: f64,
     throw_power: f64,
+    tap_power: f64,
     skin: String,
     custom_skin: Option<String>,
     shortcuts: Shortcuts,
@@ -70,6 +71,7 @@ impl Default for Settings {
             rope_length: 264.0,
             rope_stiffness: 0.9,
             throw_power: 1.0,
+            tap_power: 1.0,
             skin: "classic".into(),
             custom_skin: None,
             shortcuts: Shortcuts::default(),
@@ -155,6 +157,39 @@ fn apply_shortcuts(app: tauri::AppHandle, shortcuts: Shortcuts) {
     register_shortcuts(&app, &shortcuts);
 }
 
+/// Toggle click-through without the flicker that the default
+/// `set_ignore_cursor_events` causes on Windows. On Windows it flips only the
+/// `WS_EX_TRANSPARENT` hit-test bit (keeping `WS_EX_LAYERED`) so the transparent
+/// surface is never recomposed. Other platforms fall back to the Tauri API.
+#[tauri::command]
+fn set_click_through(window: tauri::WebviewWindow, ignore: bool) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::Foundation::HWND;
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            GetWindowLongPtrW, SetWindowLongPtrW, GWL_EXSTYLE, WS_EX_LAYERED, WS_EX_TRANSPARENT,
+        };
+        let hwnd: HWND = window.hwnd().map_err(|e| e.to_string())?.0 as HWND;
+        unsafe {
+            let mut ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+            ex |= WS_EX_LAYERED as isize;
+            if ignore {
+                ex |= WS_EX_TRANSPARENT as isize;
+            } else {
+                ex &= !(WS_EX_TRANSPARENT as isize);
+            }
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex);
+        }
+        Ok(())
+    }
+    #[cfg(not(windows))]
+    {
+        window
+            .set_ignore_cursor_events(ignore)
+            .map_err(|e| e.to_string())
+    }
+}
+
 #[tauri::command]
 fn open_settings(app: tauri::AppHandle) {
     if let Some(window) = app.get_webview_window("settings") {
@@ -224,6 +259,7 @@ pub fn run() {
             save_stats,
             save_gif,
             apply_shortcuts,
+            set_click_through,
             open_settings
         ])
         .setup(|app| {

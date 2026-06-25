@@ -265,7 +265,8 @@
           <td>
             <strong>Clic rápido</strong> sobre la bola cuando está suelta (sin
             cuerda): pega un saltito hacia arriba (tipo malabar). El lado por el
-            que tocas le da algo de dirección.
+            que tocas le da algo de dirección. La altura del salto se ajusta con
+            <em>Fuerza de toque</em> en el panel de configuración.
           </td>
         </tr>
         <tr>
@@ -401,7 +402,7 @@
 
     <div class="setting">
       <h3>Fuerza de lanzamiento</h3>
-      <p class="meta">Rango 30&ndash;250% &middot; por defecto 100%. Multiplica la velocidad con la que sale la bola al soltarla.</p>
+      <p class="meta">Rango 30&ndash;250% &middot; por defecto 100%. Multiplica la velocidad con la que sale la bola al soltarla tras arrastrarla.</p>
       <div class="compare">
         <div class="panel">
           <h4>Baja (50%)</h4>
@@ -422,6 +423,35 @@
             <defs><marker id="arrowL2" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c0282d" /></marker></defs>
           </svg>
           <small>Sale disparada con fuerza</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting">
+      <h3>Fuerza de toque</h3>
+      <p class="meta">Rango 30&ndash;250% &middot; por defecto 100%. Multiplica el impulso hacia arriba cuando das un <strong>clic rápido</strong> sobre la bola suelta (sin cuerda), tipo malabar.</p>
+      <div class="compare">
+        <div class="panel">
+          <h4>Baja (50%)</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <line x1="20" y1="120" x2="280" y2="120" stroke="#cfd5df" stroke-width="2" />
+            <circle cx="150" cy="95" r="14" fill="#ff5a4d" />
+            <path d="M150 95 l0 -18" stroke="#9aa3b2" stroke-width="3" marker-end="url(#arrowTapS)" />
+            <defs><marker id="arrowTapS" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#9aa3b2" /></marker></defs>
+          </svg>
+          <small>Saltito bajo, fácil de controlar</small>
+        </div>
+        <div class="panel">
+          <h4>Alta (200%)</h4>
+          <svg viewBox="0 0 300 140">
+            <rect x="5" y="5" width="290" height="130" rx="10" fill="#fafbfc" stroke="#dfe3ea" />
+            <line x1="20" y1="120" x2="280" y2="120" stroke="#cfd5df" stroke-width="2" />
+            <circle cx="150" cy="105" r="14" fill="#ff5a4d" />
+            <path d="M150 105 l0 -55" stroke="#c0282d" stroke-width="5" marker-end="url(#arrowTapL)" />
+            <defs><marker id="arrowTapL" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c0282d" /></marker></defs>
+          </svg>
+          <small>Salto alto, malabares más exigentes</small>
         </div>
       </div>
     </div>
@@ -642,8 +672,9 @@
     <div class="note">
       <strong>Consejo:</strong> para un "tirachinas" muy dinámico, sube
       <em>Rebote</em> (~80%) y <em>Fuerza de lanzamiento</em> (~180%) y baja la
-      <em>Fricción del aire</em>. Para algo relajante, activa el <em>Modo Zen</em>
-      y baja la <em>Gravedad</em>.
+      <em>Fricción del aire</em>. Para malabares altos con la bola suelta, sube
+      <em>Fuerza de toque</em> (~180%) y corta la cuerda con clic derecho. Para
+      algo relajante, activa el <em>Modo Zen</em> y baja la <em>Gravedad</em>.
     </div>
 
     <div class="footer">

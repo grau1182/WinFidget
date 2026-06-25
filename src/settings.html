@@ -36,6 +36,11 @@
           <output id="throw_power-out"></output>
         </label>
         <label class="row">
+          <span>Fuerza de toque</span>
+          <input id="tap_power" type="range" min="30" max="250" step="5" />
+          <output id="tap_power-out"></output>
+        </label>
+        <label class="row">
           <span>Longitud cuerda</span>
           <input id="rope_length" type="range" min="80" max="600" step="5" />
           <output id="rope_length-out"></output>
@@ -99,6 +104,23 @@
       <section>
         <h2>Estadísticas</h2>
         <div class="stats" id="stats"></div>
+      </section>
+
+      <section>
+        <h2>Diagnóstico</h2>
+        <label class="check">
+          <input id="debug_overlay" type="checkbox" />
+          <span>Overlay de depuración (cursor vs bola)</span>
+        </label>
+        <label class="check">
+          <input id="force_capture" type="checkbox" />
+          <span>Capturar siempre el ratón (prueba de parpadeo)</span>
+        </label>
+        <p class="hint">
+          "Capturar siempre" desactiva el click-through: si el parpadeo
+          desaparece con esto activado, el problema es el alternado del
+          click-through; si sigue, es el render transparente de la VM.
+        </p>
       </section>
 
       <section>
