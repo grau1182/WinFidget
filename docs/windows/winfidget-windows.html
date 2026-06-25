@@ -319,12 +319,11 @@ src-tauri\target\release\bundle\nsis\WinFidget_0.2.0_x64-setup.exe</pre>
       </li>
       <li>Cuando termine (verde), abre la ejecución y descarga el artefacto <strong>winfidget-windows-installers</strong>, que contiene el <code>.msi</code> y el <code>-setup.exe</code>.</li>
     </ol>
-    <div class="warn">
-      <strong>Ojo con la rama:</strong> este repositorio está en la rama
-      <code>master</code>, pero el disparo automático del flujo está configurado
-      para <code>main</code>. Tienes tres salidas: usar <strong>Run workflow</strong>
-      manual (funciona en cualquier rama), renombrar tu rama a <code>main</code>, o
-      cambiar <code>branches: ["main"]</code> por <code>["master"]</code> en el YAML.
+    <div class="note">
+      El flujo está configurado para dispararse en las ramas <code>master</code> y
+      <code>main</code> (y al publicar etiquetas <code>v*</code>), además del
+      disparo manual con <strong>Run workflow</strong>, que funciona en cualquier
+      rama.
     </div>
 
     <h3>Crear una descarga pública (release)</h3>
