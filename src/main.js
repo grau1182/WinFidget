@@ -53,6 +53,7 @@ const particles = new ParticleSystem();
 const stats = {
   time_seconds: 0,
   throws: 0,
+  taps: 0,
   bounces: 0,
   cuts: 0,
   max_speed: 0,
@@ -332,6 +333,15 @@ let draggingRef = null;
 let draggingAnchor = false;
 let dragOffset = { x: 0, y: 0 };
 let pointerTarget = { x: 0, y: 0 };
+let pressInfo = null; // { t, x, y } of the current left-button press
+
+// A press shorter than this and with less movement counts as a "tap".
+const TAP_MS = 240;
+const TAP_DIST = 8;
+const TAP_UP = 800; // upward impulse (px/s) for a tap
+const THROW_MIN_SPEED = 220; // px/s to count a throw
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 function ballAt(x, y) {
   for (let i = balls.length - 1; i >= 0; i--) {
@@ -372,6 +382,7 @@ canvas.addEventListener("pointerdown", (e) => {
     dragOffset.y = hit.ball.point.y - e.clientY;
     pointerTarget.x = e.clientX;
     pointerTarget.y = e.clientY;
+    pressInfo = { t: performance.now(), x: e.clientX, y: e.clientY };
     canvas.setPointerCapture(e.pointerId);
     hideHint();
   }
@@ -398,13 +409,25 @@ function endDrag(e) {
   if (draggingRef) {
     const p = draggingRef.ball.point;
     p.pinned = false;
-    const speed = Math.hypot(p.vx, p.vy) / FIXED_DT;
-    if (speed > 220) {
-      stats.throws++;
-      sounds.whoosh(speed / 120);
-      saveStatsSoon();
+    const cx = e ? e.clientX : pointerTarget.x;
+    const cy = e ? e.clientY : pointerTarget.y;
+    const dur = pressInfo ? performance.now() - pressInfo.t : 999;
+    const moved = pressInfo ? Math.hypot(cx - pressInfo.x, cy - pressInfo.y) : 0;
+
+    if (dur < TAP_MS && moved < TAP_DIST) {
+      // Quick tap: bump a free ball upward (keep-it-up juggling).
+      if (!draggingRef.rope.attached) tapHop(draggingRef, pressInfo ? pressInfo.x : p.x);
+    } else {
+      // Drag release: launch with the carried velocity.
+      const speed = Math.hypot(p.vx, p.vy) / FIXED_DT;
+      if (speed > THROW_MIN_SPEED) {
+        stats.throws++;
+        sounds.whoosh(speed / 120);
+        saveStatsSoon();
+      }
     }
     draggingRef = null;
+    pressInfo = null;
   }
   if (e && e.pointerId !== undefined) {
     try {
@@ -416,26 +439,37 @@ function endDrag(e) {
 canvas.addEventListener("pointerup", endDrag);
 canvas.addEventListener("pointercancel", endDrag);
 
+// Right-click toggles the rope: cut when attached, reconnect when free. This
+// keeps the double-click free so repeated taps don't accidentally reconnect.
 window.addEventListener("contextmenu", (e) => {
   e.preventDefault();
   const hit = ballAt(e.clientX, e.clientY);
   const target = hit || balls[0];
-  if (target && target.rope.attached) {
+  if (!target) return;
+  if (target.rope.attached) {
     target.rope.cut();
     stats.cuts++;
     sounds.cut();
     saveStatsSoon();
+  } else {
+    target.rope.reconnect();
   }
   hideHint();
 });
 
-canvas.addEventListener("dblclick", (e) => {
-  if (e.button !== 0) return;
-  const hit = ballAt(e.clientX, e.clientY);
-  const target = hit || balls[0];
-  if (target && !target.rope.attached) target.rope.reconnect();
-  hideHint();
-});
+// Quick upward impulse on a free ball, with a little horizontal control based
+// on where (relative to its centre) it was tapped.
+function tapHop(entry, clickX) {
+  const p = entry.ball.point;
+  const hx = clamp((p.x - clickX) * 12, -380, 380);
+  p.setVelocity(hx * FIXED_DT, -TAP_UP * FIXED_DT);
+  if (config.particles) {
+    particles.burst(p.x, p.y + entry.ball.radius * 0.7, entry.color, 8);
+  }
+  sounds.bounce(6);
+  stats.taps++;
+  saveStatsSoon();
+}
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && config.zen) toggleZen();

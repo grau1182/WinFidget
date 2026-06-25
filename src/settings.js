@@ -109,6 +109,7 @@ function renderStats(st) {
   const rows = [
     ["Tiempo fidgeteando", fmtTime(st.time_seconds || 0)],
     ["Lanzamientos", st.throws || 0],
+    ["Toques", st.taps || 0],
     ["Rebotes", st.bounces || 0],
     ["Cortes", st.cuts || 0],
     ["Velocidad máx.", `${Math.round(st.max_speed || 0)} px/s`],

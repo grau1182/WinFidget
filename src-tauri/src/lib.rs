@@ -86,6 +86,7 @@ impl Default for Settings {
 struct Stats {
     time_seconds: f64,
     throws: u64,
+    taps: u64,
     bounces: u64,
     cuts: u64,
     max_speed: f64,
