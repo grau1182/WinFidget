@@ -260,7 +260,7 @@ npm --version</pre>
 
     <div class="step">
       <p><span class="n">2</span><strong>Consigue el código.</strong> Clónalo con git o copia la carpeta del proyecto al PC con Windows:</p>
-      <pre>git clone &lt;url-del-repositorio&gt; WinFidget
+      <pre>git clone https://github.com/grau1182/WinFidget.git
 cd WinFidget</pre>
     </div>
 
@@ -303,22 +303,44 @@ src-tauri\target\release\bundle\nsis\WinFidget_0.2.0_x64-setup.exe</pre>
 
     <h2>Opción B &mdash; Compilar sin Windows (GitHub Actions)</h2>
     <p>
-      El repositorio incluye un flujo de trabajo
+      El repositorio público
+      <strong><a href="https://github.com/grau1182/WinFidget">github.com/grau1182/WinFidget</a></strong>
+      incluye un flujo de trabajo
       (<code>.github/workflows/build-windows.yml</code>) que compila en un runner
       <strong>windows-latest</strong> en la nube y sube los instaladores como
       artefactos. Así obtienes el <code>.exe</code>/<code>.msi</code> sin tener
-      Windows.
+      Windows ni instalar Node/Rust en tu PC.
     </p>
-    <ol>
-      <li>Sube el proyecto a un repositorio de <strong>GitHub</strong>.</li>
-      <li>
-        Lanza el flujo: ve a la pestaña <strong>Actions</strong> &rarr; "Build
-        Windows Installer" &rarr; <strong>Run workflow</strong>
-        (<code>workflow_dispatch</code>). También se ejecuta solo al hacer push a
-        la rama <code>main</code> o al publicar una etiqueta <code>v*</code>.
-      </li>
-      <li>Cuando termine (verde), abre la ejecución y descarga el artefacto <strong>winfidget-windows-installers</strong>, que contiene el <code>.msi</code> y el <code>-setup.exe</code>.</li>
-    </ol>
+
+    <div class="step">
+      <p><span class="n">1</span><strong>Abre Actions en GitHub.</strong></p>
+      <pre>https://github.com/grau1182/WinFidget/actions</pre>
+      <p>En el menú izquierdo elige <strong>Build Windows Installer</strong>.</p>
+    </div>
+
+    <div class="step">
+      <p><span class="n">2</span><strong>Lanza o espera una compilación.</strong></p>
+      <ul>
+        <li>Si acabas de hacer <code>git push</code> a <code>main</code>, el flujo se ejecuta solo.</li>
+        <li>Si no hay ninguna ejecución reciente, pulsa <strong>Run workflow</strong> &rarr; rama <code>main</code> &rarr; <strong>Run workflow</strong>.</li>
+      </ul>
+      <p>La primera compilación puede tardar 10&ndash;20 minutos.</p>
+    </div>
+
+    <div class="step">
+      <p><span class="n">3</span><strong>Descarga los instaladores.</strong></p>
+      <p>Cuando la ejecución termine en verde (&#10003;), ábrela y baja hasta <strong>Artifacts</strong>. Descarga <strong>winfidget-windows-installers</strong>, descomprime el zip y ejecuta el <code>.msi</code> o el <code>-setup.exe</code>.</p>
+    </div>
+
+    <div class="step">
+      <p><span class="n">4</span><strong>Usa la aplicación.</strong></p>
+      <ul>
+        <li>Tras instalar, la app vive en la <strong>bandeja del sistema</strong> (junto al reloj).</li>
+        <li>Clic en su icono &rarr; menú &rarr; <strong>Abrir configuración</strong>.</li>
+        <li>Si Windows SmartScreen avisa, pulsa <em>Más información</em> &rarr; <em>Ejecutar de todas formas</em> (es normal sin firma de código).</li>
+      </ul>
+    </div>
+
     <div class="note">
       El flujo está configurado para dispararse en las ramas <code>master</code> y
       <code>main</code> (y al publicar etiquetas <code>v*</code>), además del
@@ -373,9 +395,9 @@ npm run tauri build</pre>
     </div>
 
     <div class="footer">
-      WinFidget v0.2 &middot; Guía de compilación para Windows generada
-      automáticamente. Manual de uso en <code>docs/manuales/</code>; guía de
-      funcionalidades en <code>docs/guia/</code>.
+      WinFidget v0.2 &middot;
+      <a href="https://github.com/grau1182/WinFidget">github.com/grau1182/WinFidget</a>
+      &middot; Manual de uso en <code>docs/manuales/</code>; guía de funcionalidades en <code>docs/guia/</code>.
     </div>
   </body>
 </html>

@@ -454,6 +454,7 @@
         <tr><td>Sonido <span class="tag tag-f5">FASE 5</span></td><td>Volumen y silencio de los efectos</td></tr>
         <tr><td>Grabar GIF <span class="tag tag-f5">FASE 5</span></td><td>Botón para exportar un clip a Descargas</td></tr>
         <tr><td>Estadísticas <span class="tag tag-f5">FASE 5</span></td><td>Resumen de uso (solo lectura)</td></tr>
+        <tr><td>Diagnóstico <span class="tag tag-f6">v0.2</span></td><td>Overlay de depuración y modo "capturar siempre" para probar el click-through en Windows</td></tr>
         <tr><td>Atajos</td><td>Edición de los atajos globales</td></tr>
       </tbody>
     </table>
@@ -471,16 +472,18 @@
     </ul>
 
     <div class="note">
-      <strong>Distribución:</strong> el instalador de Windows
-      (<code>.msi</code> / <code>.exe</code>) se genera automáticamente mediante
-      <strong>GitHub Actions</strong> (runner Windows). El desarrollo y la vista
-      previa se realizan en macOS sobre WKWebView.
+      <strong>Distribución:</strong> descarga el instalador de Windows desde
+      <strong><a href="https://github.com/grau1182/WinFidget/actions">GitHub Actions</a></strong>
+      (artefacto <code>winfidget-windows-installers</code>) o crea una
+      <strong>Release</strong> empujando una etiqueta <code>v*</code>. Guía
+      completa en <code>docs/windows/</code>. El desarrollo y la vista previa se
+      realizan en macOS sobre WKWebView.
     </div>
 
     <div class="footer">
-      WinFidget v0.2 &middot; Documento generado automáticamente &middot; Estado:
-      Fases 1-2 (MVP) + Fase 3 (sistema) + Fase 4 (personalización) + Fase 5
-      (diversión y extras) + v0.2 (toques e interacción tipo juego).
+      WinFidget v0.2 &middot;
+      <a href="https://github.com/grau1182/WinFidget">github.com/grau1182/WinFidget</a>
+      &middot; Fases 1&ndash;5 + v0.2 (toques, fuerza de lanzamiento/toque, arreglo click-through Windows).
     </div>
   </body>
 </html>

@@ -652,7 +652,26 @@
       <li><strong>Velocidad máxima</strong>: la mayor velocidad alcanzada (px/s).</li>
     </ul>
 
-    <h2 id="gif">11. Grabar GIF</h2>
+    <h2 id="diagnostico">11. Diagnóstico (Windows)</h2>
+    <p>
+      En la sección <strong>Diagnóstico</strong> del panel de configuración hay
+      dos opciones de prueba (no se guardan al cerrar la app):
+    </p>
+    <ul>
+      <li>
+        <strong>Overlay de depuración</strong> &mdash; muestra en pantalla la
+        posición del cursor, la bola, el estado del click-through y otros datos
+        útiles para comprobar que el ratón se detecta bien.
+      </li>
+      <li>
+        <strong>Capturar siempre el ratón</strong> &mdash; desactiva el
+        click-through por completo. Si el parpadeo desaparece con esto activado,
+        el problema era el alternado del click-through; si sigue, suele ser la
+        aceleración gráfica de la máquina virtual o del sistema.
+      </li>
+    </ul>
+
+    <h2 id="gif">12. Grabar GIF</h2>
     <p>
       El botón <strong>"Grabar GIF (3s)"</strong> (panel o bandeja) graba unos 3
       segundos de animación sobre un fondo oscuro y guarda un archivo
@@ -661,13 +680,27 @@
       <strong>REC</strong> en la parte superior.
     </p>
 
-    <h2 id="persistencia">12. Dónde se guarda todo</h2>
+    <h2 id="persistencia">13. Dónde se guarda todo</h2>
     <p>Los ajustes y las estadísticas se guardan automáticamente en la carpeta de configuración de la app:</p>
     <ul>
       <li><code>settings.json</code> &mdash; toda la configuración (física, skin, anclaje, atajos, sonido, etc.).</li>
       <li><code>stats.json</code> &mdash; las estadísticas de uso.</li>
     </ul>
     <p>En Windows suele estar en <code>%APPDATA%\com.winfidget.app</code>; en macOS, en <code>~/Library/Application Support/com.winfidget.app</code>.</p>
+
+    <h2 id="descarga">14. Descargar e instalar desde GitHub</h2>
+    <p>
+      No hace falta compilar en tu PC para usar WinFidget en Windows. El
+      repositorio
+      <strong><a href="https://github.com/grau1182/WinFidget">github.com/grau1182/WinFidget</a></strong>
+      genera los instaladores automáticamente con GitHub Actions:
+    </p>
+    <ol>
+      <li>Abre <a href="https://github.com/grau1182/WinFidget/actions">Actions</a> &rarr; <strong>Build Windows Installer</strong>.</li>
+      <li>Espera a una ejecución en verde (&#10003;) o pulsa <strong>Run workflow</strong> en la rama <code>main</code>.</li>
+      <li>Descarga el artefacto <strong>winfidget-windows-installers</strong>, descomprime y ejecuta el <code>.msi</code> o <code>-setup.exe</code>.</li>
+    </ol>
+    <p>Guía detallada paso a paso en <code>docs/windows/winfidget-windows.html</code>.</p>
 
     <div class="note">
       <strong>Consejo:</strong> para un "tirachinas" muy dinámico, sube
@@ -678,9 +711,9 @@
     </div>
 
     <div class="footer">
-      WinFidget v0.2 &middot; Manual de usuario generado automáticamente. Para la
-      guía resumida de funcionalidades, consulta <code>docs/guia/</code>; para
-      compilar en Windows, <code>docs/windows/</code>.
+      WinFidget v0.2 &middot; Manual de usuario &middot;
+      <a href="https://github.com/grau1182/WinFidget">github.com/grau1182/WinFidget</a>.
+      Guía resumida en <code>docs/guia/</code>; compilación Windows en <code>docs/windows/</code>.
     </div>
   </body>
 </html>
