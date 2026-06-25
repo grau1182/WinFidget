@@ -334,12 +334,16 @@ let draggingAnchor = false;
 let dragOffset = { x: 0, y: 0 };
 let pointerTarget = { x: 0, y: 0 };
 let pressInfo = null; // { t, x, y } of the current left-button press
+let lastMove = null; // { t, x, y } of the last pointermove while dragging
+const throwVel = { x: 0, y: 0 }; // smoothed pointer velocity in px/s
 
 // A press shorter than this and with less movement counts as a "tap".
 const TAP_MS = 240;
 const TAP_DIST = 8;
 const TAP_UP = 800; // upward impulse (px/s) for a tap
 const THROW_MIN_SPEED = 220; // px/s to count a throw
+const MAX_THROW = 3200; // px/s cap, avoids tunnelling through walls
+const STALE_MS = 90; // if no movement within this window before release, no throw
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -383,6 +387,9 @@ canvas.addEventListener("pointerdown", (e) => {
     pointerTarget.x = e.clientX;
     pointerTarget.y = e.clientY;
     pressInfo = { t: performance.now(), x: e.clientX, y: e.clientY };
+    lastMove = { t: performance.now(), x: e.clientX, y: e.clientY };
+    throwVel.x = 0;
+    throwVel.y = 0;
     canvas.setPointerCapture(e.pointerId);
     hideHint();
   }
@@ -398,6 +405,18 @@ canvas.addEventListener("pointermove", (e) => {
   if (draggingRef) {
     pointerTarget.x = e.clientX;
     pointerTarget.y = e.clientY;
+    const now = performance.now();
+    if (lastMove) {
+      const dt = (now - lastMove.t) / 1000;
+      if (dt > 0.001) {
+        const ivx = (e.clientX - lastMove.x) / dt;
+        const ivy = (e.clientY - lastMove.y) / dt;
+        // Exponential smoothing keeps the throw stable against jitter.
+        throwVel.x = throwVel.x * 0.4 + ivx * 0.6;
+        throwVel.y = throwVel.y * 0.4 + ivy * 0.6;
+      }
+    }
+    lastMove = { t: now, x: e.clientX, y: e.clientY };
   }
 });
 
@@ -418,8 +437,23 @@ function endDrag(e) {
       // Quick tap: bump a free ball upward (keep-it-up juggling).
       if (!draggingRef.rope.attached) tapHop(draggingRef, pressInfo ? pressInfo.x : p.x);
     } else {
-      // Drag release: launch with the carried velocity.
-      const speed = Math.hypot(p.vx, p.vy) / FIXED_DT;
+      // Drag release: launch with the measured pointer velocity. (The Verlet
+      // velocity is unreliable here because the ball is pinned while dragged.)
+      let vx = throwVel.x;
+      let vy = throwVel.y;
+      // If the pointer was held still just before releasing, don't launch.
+      if (!lastMove || performance.now() - lastMove.t > STALE_MS) {
+        vx = 0;
+        vy = 0;
+      }
+      let speed = Math.hypot(vx, vy);
+      if (speed > MAX_THROW) {
+        const s = MAX_THROW / speed;
+        vx *= s;
+        vy *= s;
+        speed = MAX_THROW;
+      }
+      p.setVelocity(vx * FIXED_DT, vy * FIXED_DT);
       if (speed > THROW_MIN_SPEED) {
         stats.throws++;
         sounds.whoosh(speed / 120);
@@ -428,6 +462,7 @@ function endDrag(e) {
     }
     draggingRef = null;
     pressInfo = null;
+    lastMove = null;
   }
   if (e && e.pointerId !== undefined) {
     try {
