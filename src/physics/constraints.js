@@ -108,18 +108,22 @@ export class DistanceConstraint {
 /**
  * Keep a point inside the rectangular bounds, reflecting velocity with
  * restitution (bounce) and tangential friction along the touched edge.
+ * Returns the impact speed (px/step) when an edge was hit, otherwise 0.
  */
 export function applyBounds(point, bounds, bounce, edgeFriction) {
-  if (point.pinned) return;
+  if (point.pinned) return 0;
   const r = point.radius || 0;
+  let impact = 0;
   let vx = point.x - point.ox;
   let vy = point.y - point.oy;
 
   if (point.x < r) {
+    impact = Math.max(impact, Math.abs(vx));
     point.x = r;
     point.ox = point.x + vx * bounce;
     point.oy = point.y - vy * edgeFriction;
   } else if (point.x > bounds.w - r) {
+    impact = Math.max(impact, Math.abs(vx));
     point.x = bounds.w - r;
     point.ox = point.x + vx * bounce;
     point.oy = point.y - vy * edgeFriction;
@@ -129,12 +133,16 @@ export function applyBounds(point, bounds, bounce, edgeFriction) {
   vy = point.y - point.oy;
 
   if (point.y < r) {
+    impact = Math.max(impact, Math.abs(vy));
     point.y = r;
     point.oy = point.y + vy * bounce;
     point.ox = point.x - vx * edgeFriction;
   } else if (point.y > bounds.h - r) {
+    impact = Math.max(impact, Math.abs(vy));
     point.y = bounds.h - r;
     point.oy = point.y + vy * bounce;
     point.ox = point.x - vx * edgeFriction;
   }
+
+  return impact;
 }

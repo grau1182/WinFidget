@@ -2,6 +2,9 @@ import { World } from "./physics/engine.js";
 import { Ball } from "./physics/ball.js";
 import { Rope } from "./physics/rope.js";
 import { getSkin, drawCustomSkin } from "./renderer/skins.js";
+import { ParticleSystem } from "./renderer/particles.js";
+import { sounds } from "./audio/sounds.js";
+import { encodeGIF } from "./renderer/gif.js";
 
 // ---------------------------------------------------------------------------
 // Canvas setup
@@ -28,48 +31,82 @@ const config = {
   rope_stiffness: 0.9,
   skin: "classic",
   custom_skin: null,
-  shortcuts: {
-    toggle: "CmdOrCtrl+Shift+F",
-    toggle_cut: "CmdOrCtrl+Shift+X",
-    reset: "CmdOrCtrl+Shift+R",
-    zero_gravity: "CmdOrCtrl+Shift+G",
-  },
+  shortcuts: {},
+  ball_count: 1,
+  sound_volume: 0.5,
+  sound_muted: false,
+  particles: true,
+  zen: false,
 };
+
+const BALL_COLORS = ["#ff6f5f", "#19f0ff", "#7ad0ff"];
+const BALL_SKINS = ["classic", "neon", "planet"];
+const BALL_RADIUS = 36;
 
 let zeroGravity = false;
 let customImage = null;
 let customImageSrc = null;
 
+const particles = new ParticleSystem();
+
+// Usage statistics.
+const stats = {
+  time_seconds: 0,
+  throws: 0,
+  bounces: 0,
+  cuts: 0,
+  max_speed: 0,
+};
+
 // ---------------------------------------------------------------------------
-// World, ball and rope
+// World and balls
 // ---------------------------------------------------------------------------
 const world = new World({
   bounds: { w: viewW, h: viewH },
   gravity: config.gravity,
   bounce: config.bounce,
   drag: config.drag,
+  iterations: 16,
 });
 
-const ball = new Ball(viewW / 2, 320, 36);
-world.addPoint(ball.point);
-
-const rope = new Rope(world, anchorTarget(), ball.point, {
-  segments: 16,
-  stiffness: config.rope_stiffness,
-  length: config.rope_length,
-});
+let balls = [];
 
 function anchorTarget() {
-  if (config.anchor_mode === "taskbar") {
-    return { x: viewW / 2, y: viewH - 8 };
-  }
+  if (config.anchor_mode === "taskbar") return { x: viewW / 2, y: viewH - 8 };
   const x = config.anchor_x < 0 ? viewW / 2 : config.anchor_x;
   return { x, y: config.anchor_y };
 }
 
+function buildBalls(count) {
+  world.points.length = 0;
+  world.constraints.length = 0;
+  world.collidables.length = 0;
+  balls = [];
+
+  const t = anchorTarget();
+  for (let i = 0; i < count; i++) {
+    const offset = (i - (count - 1) / 2) * 44;
+    const b = new Ball(t.x + offset, t.y + config.rope_length, BALL_RADIUS);
+    world.addPoint(b.point);
+    world.addCollidable(b.point);
+    const rope = new Rope(world, t, b.point, {
+      segments: 14,
+      stiffness: config.rope_stiffness,
+      length: config.rope_length,
+    });
+    balls.push({
+      ball: b,
+      rope,
+      skinId: i === 0 ? config.skin : BALL_SKINS[i % BALL_SKINS.length],
+      color: BALL_COLORS[i % BALL_COLORS.length],
+      trail: [],
+    });
+  }
+}
+
 function applyAnchor() {
   const t = anchorTarget();
-  rope.setAnchor(t.x, t.y);
+  for (const e of balls) e.rope.setAnchor(t.x, t.y);
 }
 
 function resize() {
@@ -85,23 +122,36 @@ function resize() {
   applyAnchor();
 }
 
+buildBalls(config.ball_count);
 window.addEventListener("resize", resize);
 resize();
 
 // ---------------------------------------------------------------------------
-// Apply / persist configuration
+// Apply configuration
 // ---------------------------------------------------------------------------
+function effectiveGravity() {
+  const base = zeroGravity ? 0 : config.gravity;
+  return config.zen ? base * 0.3 : base;
+}
+
 function applyConfig(partial) {
+  const prevCount = config.ball_count;
   Object.assign(config, partial);
-  if (partial.shortcuts) {
-    config.shortcuts = { ...config.shortcuts, ...partial.shortcuts };
+  if (partial.shortcuts) config.shortcuts = { ...config.shortcuts, ...partial.shortcuts };
+
+  world.bounce = config.bounce;
+  world.drag = config.zen ? 0.985 : config.drag;
+  world.gravity = effectiveGravity();
+
+  if (partial.ball_count !== undefined && config.ball_count !== prevCount) {
+    buildBalls(config.ball_count);
   }
 
-  world.gravity = zeroGravity ? 0 : config.gravity;
-  world.bounce = config.bounce;
-  world.drag = config.drag;
-  rope.setLength(config.rope_length);
-  rope.setStiffness(config.rope_stiffness);
+  for (const e of balls) {
+    e.rope.setLength(config.rope_length);
+    e.rope.setStiffness(config.rope_stiffness);
+  }
+  if (balls[0]) balls[0].skinId = config.skin;
 
   if (config.skin === "custom" && config.custom_skin) {
     if (customImageSrc !== config.custom_skin) {
@@ -111,34 +161,31 @@ function applyConfig(partial) {
     }
   }
 
+  sounds.setVolume(config.sound_volume);
+  sounds.setMuted(config.sound_muted);
+
   applyAnchor();
 }
 
 // ---------------------------------------------------------------------------
 // Rendering
 // ---------------------------------------------------------------------------
-function drawRope() {
-  const chain = rope.chain();
+function drawRope(e) {
+  const chain = e.rope.chain();
   if (!chain) return;
-
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-
   ctx.beginPath();
   ctx.moveTo(chain[0].x, chain[0].y);
   for (let i = 1; i < chain.length; i++) ctx.lineTo(chain[i].x, chain[i].y);
   ctx.strokeStyle = "rgba(0, 0, 0, 0.25)";
   ctx.lineWidth = 6;
   ctx.stroke();
-
   ctx.strokeStyle = "rgba(210, 214, 226, 0.95)";
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  drawAnchor(chain[0]);
-}
-
-function drawAnchor(a) {
+  const a = chain[0];
   ctx.beginPath();
   ctx.arc(a.x, a.y, 7, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(150, 156, 170, 0.95)";
@@ -152,27 +199,47 @@ function drawAnchor(a) {
   }
 }
 
-function drawBall() {
-  const { x, y } = ball;
-  const r = ball.radius;
-
-  // Shared drop shadow.
+function drawBall(e) {
+  const { x, y } = e.ball;
+  const r = e.ball.radius;
   ctx.beginPath();
   ctx.ellipse(x, y + r * 0.92, r * 0.85, r * 0.32, 0, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
   ctx.fill();
 
-  if (config.skin === "custom") {
+  if (e === balls[0] && config.skin === "custom") {
     drawCustomSkin(ctx, customImage, x, y, r);
   } else {
-    getSkin(config.skin).draw(ctx, x, y, r);
+    getSkin(e.skinId).draw(ctx, x, y, r);
   }
+}
+
+function drawTrails() {
+  for (const e of balls) {
+    for (let i = 0; i < e.trail.length; i++) {
+      const t = e.trail[i];
+      const f = (i + 1) / e.trail.length;
+      ctx.globalAlpha = f * 0.3;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, e.ball.radius * 0.5 * f, 0, Math.PI * 2);
+      ctx.fillStyle = e.color;
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 
 function render() {
   ctx.clearRect(0, 0, viewW, viewH);
-  drawRope();
-  drawBall();
+  if (config.zen) {
+    ctx.fillStyle = "rgba(10, 12, 20, 0.92)";
+    ctx.fillRect(0, 0, viewW, viewH);
+  }
+  if (config.particles) drawTrails();
+  for (const e of balls) drawRope(e);
+  if (config.particles) particles.draw(ctx);
+  for (const e of balls) drawBall(e);
+  if (recording.active) drawRecIndicator();
 }
 
 // ---------------------------------------------------------------------------
@@ -181,6 +248,7 @@ function render() {
 const FIXED_DT = 1 / 120;
 let accumulator = 0;
 let last = performance.now();
+let lastBounceSound = 0;
 
 function loop(now) {
   let elapsed = (now - last) / 1000;
@@ -189,51 +257,119 @@ function loop(now) {
   accumulator += elapsed;
 
   while (accumulator >= FIXED_DT) {
-    if (draggingBall) followPointer();
+    if (draggingRef) followPointer();
     world.step(FIXED_DT);
+    consumeEvents();
     accumulator -= FIXED_DT;
   }
 
+  // Trails and stats (per rendered frame).
+  if (config.particles) {
+    for (const e of balls) {
+      e.trail.push({ x: e.ball.x, y: e.ball.y });
+      if (e.trail.length > 22) e.trail.shift();
+    }
+  }
+  trackMaxSpeed();
+  if (draggingRef) {
+    stats.time_seconds += elapsed;
+    saveStatsSoon();
+  }
+
+  particles.update();
   render();
+
+  if (recording.active) maybeCaptureFrame(now);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
+function nearestBallColor(x, y) {
+  let best = "#ffd9a0";
+  let bd = Infinity;
+  for (const e of balls) {
+    const d = Math.hypot(e.ball.x - x, e.ball.y - y);
+    if (d < bd) {
+      bd = d;
+      best = e.color;
+    }
+  }
+  return best;
+}
+
+function consumeEvents() {
+  for (const ev of world.events) {
+    if (ev.type === "edge") {
+      stats.bounces++;
+      if (config.particles) particles.burst(ev.x, ev.y, nearestBallColor(ev.x, ev.y), ev.speed);
+      const now = performance.now();
+      if (now - lastBounceSound > 45) {
+        sounds.bounce(ev.speed);
+        lastBounceSound = now;
+      }
+    } else if (ev.type === "collision") {
+      if (config.particles) particles.burst(ev.x, ev.y, "#ffffff", ev.speed);
+      sounds.collision(ev.speed);
+    }
+  }
+  if (world.events.length) saveStatsSoon();
+}
+
+function trackMaxSpeed() {
+  for (const e of balls) {
+    const v = Math.hypot(e.ball.point.vx, e.ball.point.vy) / FIXED_DT;
+    if (v > stats.max_speed) {
+      stats.max_speed = v;
+      saveStatsSoon();
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Pointer interaction
 // ---------------------------------------------------------------------------
-let draggingBall = false;
+let draggingRef = null;
 let draggingAnchor = false;
 let dragOffset = { x: 0, y: 0 };
 let pointerTarget = { x: 0, y: 0 };
 
+function ballAt(x, y) {
+  for (let i = balls.length - 1; i >= 0; i--) {
+    if (balls[i].ball.contains(x, y)) return balls[i];
+  }
+  return null;
+}
+
 function nearAnchor(px, py, pad = 12) {
-  const a = rope.anchor;
+  if (!balls[0]) return false;
+  const a = balls[0].rope.anchor;
   return Math.hypot(px - a.x, py - a.y) <= 7 + pad;
 }
 
 function followPointer() {
+  const b = draggingRef.ball.point;
   const nx = pointerTarget.x + dragOffset.x;
   const ny = pointerTarget.y + dragOffset.y;
-  ball.point.ox = ball.point.x;
-  ball.point.oy = ball.point.y;
-  ball.point.x = nx;
-  ball.point.y = ny;
+  b.ox = b.x;
+  b.oy = b.y;
+  b.x = nx;
+  b.y = ny;
 }
 
 canvas.addEventListener("pointerdown", (e) => {
   if (e.button !== 0) return;
-  if (config.anchor_mode === "floating" && nearAnchor(e.clientX, e.clientY)) {
+  if (config.anchor_mode === "floating" && !config.zen && nearAnchor(e.clientX, e.clientY)) {
     draggingAnchor = true;
     canvas.setPointerCapture(e.pointerId);
     hideHint();
     return;
   }
-  if (ball.contains(e.clientX, e.clientY)) {
-    draggingBall = true;
-    ball.point.pinned = true;
-    dragOffset.x = ball.point.x - e.clientX;
-    dragOffset.y = ball.point.y - e.clientY;
+  const hit = ballAt(e.clientX, e.clientY);
+  if (hit) {
+    draggingRef = hit;
+    hit.ball.point.pinned = true;
+    dragOffset.x = hit.ball.point.x - e.clientX;
+    dragOffset.y = hit.ball.point.y - e.clientY;
     pointerTarget.x = e.clientX;
     pointerTarget.y = e.clientY;
     canvas.setPointerCapture(e.pointerId);
@@ -248,7 +384,7 @@ canvas.addEventListener("pointermove", (e) => {
     applyAnchor();
     return;
   }
-  if (draggingBall) {
+  if (draggingRef) {
     pointerTarget.x = e.clientX;
     pointerTarget.y = e.clientY;
   }
@@ -259,9 +395,16 @@ function endDrag(e) {
     draggingAnchor = false;
     saveSettings();
   }
-  if (draggingBall) {
-    draggingBall = false;
-    ball.point.pinned = false;
+  if (draggingRef) {
+    const p = draggingRef.ball.point;
+    p.pinned = false;
+    const speed = Math.hypot(p.vx, p.vy) / FIXED_DT;
+    if (speed > 220) {
+      stats.throws++;
+      sounds.whoosh(speed / 120);
+      saveStatsSoon();
+    }
+    draggingRef = null;
   }
   if (e && e.pointerId !== undefined) {
     try {
@@ -275,23 +418,36 @@ canvas.addEventListener("pointercancel", endDrag);
 
 window.addEventListener("contextmenu", (e) => {
   e.preventDefault();
-  rope.cut();
+  const hit = ballAt(e.clientX, e.clientY);
+  const target = hit || balls[0];
+  if (target && target.rope.attached) {
+    target.rope.cut();
+    stats.cuts++;
+    sounds.cut();
+    saveStatsSoon();
+  }
   hideHint();
 });
 
 canvas.addEventListener("dblclick", (e) => {
   if (e.button !== 0) return;
-  rope.reconnect();
+  const hit = ballAt(e.clientX, e.clientY);
+  const target = hit || balls[0];
+  if (target && !target.rope.attached) target.rope.reconnect();
   hideHint();
 });
 
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && config.zen) toggleZen();
+});
+
 // ---------------------------------------------------------------------------
-// Shared actions (tray / shortcuts / settings)
+// Shared actions
 // ---------------------------------------------------------------------------
 function setAnchorMode(mode) {
   if (mode !== "floating" && mode !== "taskbar") return;
   config.anchor_mode = mode;
-  if (!rope.attached) rope.reconnect();
+  for (const e of balls) if (!e.rope.attached) e.rope.reconnect();
   applyAnchor();
   saveSettings();
 }
@@ -299,21 +455,44 @@ function setAnchorMode(mode) {
 function resetPosition() {
   config.anchor_x = viewW / 2;
   config.anchor_y = 56;
-  if (!rope.attached) rope.reconnect();
   applyAnchor();
   const t = anchorTarget();
-  ball.point.place(t.x, t.y + config.rope_length);
+  for (let i = 0; i < balls.length; i++) {
+    const e = balls[i];
+    if (!e.rope.attached) e.rope.reconnect();
+    const offset = (i - (balls.length - 1) / 2) * 44;
+    e.ball.point.place(t.x + offset, t.y + config.rope_length);
+    e.trail.length = 0;
+  }
   saveSettings();
 }
 
 function toggleCut() {
-  if (rope.attached) rope.cut();
-  else rope.reconnect();
+  const anyAttached = balls.some((e) => e.rope.attached);
+  for (const e of balls) {
+    if (anyAttached && e.rope.attached) {
+      e.rope.cut();
+      stats.cuts++;
+    } else if (!anyAttached) {
+      e.rope.reconnect();
+    }
+  }
+  if (anyAttached) {
+    sounds.cut();
+    saveStatsSoon();
+  }
 }
 
 function toggleZeroGravity() {
   zeroGravity = !zeroGravity;
-  world.gravity = zeroGravity ? 0 : config.gravity;
+  world.gravity = effectiveGravity();
+}
+
+function toggleZen() {
+  config.zen = !config.zen;
+  world.gravity = effectiveGravity();
+  world.drag = config.zen ? 0.985 : config.drag;
+  saveSettings();
 }
 
 // ---------------------------------------------------------------------------
@@ -324,6 +503,75 @@ function hideHint() {
   if (!hint) return;
   hint.classList.add("hidden");
   clearTimeout(hintTimer);
+}
+
+// ---------------------------------------------------------------------------
+// GIF recording
+// ---------------------------------------------------------------------------
+const recording = {
+  active: false,
+  frames: [],
+  lastCapture: 0,
+  offCanvas: null,
+  offCtx: null,
+  offW: 0,
+  offH: 0,
+  total: 36,
+  intervalMs: 66,
+  delayCs: 7,
+};
+
+function startRecording() {
+  if (recording.active) return;
+  recording.offW = Math.min(320, Math.round(viewW));
+  const scale = recording.offW / viewW;
+  recording.offH = Math.round(viewH * scale);
+  recording.offCanvas = document.createElement("canvas");
+  recording.offCanvas.width = recording.offW;
+  recording.offCanvas.height = recording.offH;
+  recording.offCtx = recording.offCanvas.getContext("2d");
+  recording.frames = [];
+  recording.lastCapture = 0;
+  recording.active = true;
+}
+
+function maybeCaptureFrame(now) {
+  if (now - recording.lastCapture < recording.intervalMs) return;
+  recording.lastCapture = now;
+  const c = recording.offCtx;
+  c.fillStyle = "#0a0c14";
+  c.fillRect(0, 0, recording.offW, recording.offH);
+  c.drawImage(canvas, 0, 0, recording.offW, recording.offH);
+  const img = c.getImageData(0, 0, recording.offW, recording.offH);
+  recording.frames.push(new Uint8ClampedArray(img.data));
+  if (recording.frames.length >= recording.total) finalizeRecording();
+}
+
+async function finalizeRecording() {
+  recording.active = false;
+  const bytes = encodeGIF(recording.frames, recording.offW, recording.offH, recording.delayCs);
+  recording.frames = [];
+  if (!TAURI) return;
+  try {
+    const path = await TAURI.core.invoke("save_gif", { bytes: Array.from(bytes) });
+    console.info("[WinFidget] GIF guardado en", path);
+  } catch (err) {
+    console.error("[WinFidget] Error al guardar GIF:", err);
+  }
+}
+
+function drawRecIndicator() {
+  ctx.save();
+  ctx.globalAlpha = 0.85;
+  ctx.fillStyle = "#ff3b30";
+  ctx.beginPath();
+  ctx.arc(viewW / 2 - 28, 24, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.font = "13px -apple-system, 'Segoe UI', sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.fillText("REC GIF", viewW / 2 - 16, 24);
+  ctx.restore();
 }
 
 // ---------------------------------------------------------------------------
@@ -340,11 +588,28 @@ function saveSettings() {
   }, 250);
 }
 
+let statsTimer = null;
+function saveStatsSoon() {
+  if (!TAURI) return;
+  clearTimeout(statsTimer);
+  statsTimer = setTimeout(() => {
+    TAURI.core.invoke("save_stats", { stats }).catch(() => {});
+  }, 600);
+}
+
 async function loadSettings() {
   if (!TAURI) return;
   try {
     const s = await TAURI.core.invoke("load_settings");
     if (s) applyConfig(s);
+  } catch (_) {}
+}
+
+async function loadStats() {
+  if (!TAURI) return;
+  try {
+    const s = await TAURI.core.invoke("load_stats");
+    if (s) Object.assign(stats, s);
   } catch (_) {}
 }
 
@@ -371,8 +636,9 @@ if (TAURI) {
   }
 
   function isInteractive(cx, cy) {
-    if (draggingBall || draggingAnchor) return true;
-    if (ball.contains(cx, cy, 8)) return true;
+    if (config.zen) return true;
+    if (draggingRef || draggingAnchor) return true;
+    if (ballAt(cx, cy)) return true;
     if (config.anchor_mode === "floating" && nearAnchor(cx, cy, 12)) return true;
     return false;
   }
@@ -380,7 +646,6 @@ if (TAURI) {
   refreshWindowMetrics();
   appWindow.onMoved(refreshWindowMetrics);
   appWindow.onResized(refreshWindowMetrics);
-
   setIgnore(true);
 
   TAURI.event.listen("cursor-pos", (event) => {
@@ -393,13 +658,14 @@ if (TAURI) {
   TAURI.event.listen("reset", () => resetPosition());
   TAURI.event.listen("shortcut-toggle-cut", () => toggleCut());
   TAURI.event.listen("shortcut-zero-gravity", () => toggleZeroGravity());
-
-  // Live updates coming from the settings window.
+  TAURI.event.listen("toggle-zen", () => toggleZen());
+  TAURI.event.listen("record-gif", () => startRecording());
   TAURI.event.listen("apply-config", (event) => {
     applyConfig(event.payload || {});
     saveSettings();
   });
 
+  loadStats();
   loadSettings();
 } else {
   console.info("[WinFidget] Tauri runtime not detected - running in browser preview mode.");

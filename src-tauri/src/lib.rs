@@ -1,4 +1,4 @@
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use tauri::{
@@ -8,8 +8,6 @@ use tauri::{
 };
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
-/// Global cursor position relative to the top-left corner of the desktop,
-/// in physical pixels (used by the frontend for selective click-through).
 #[derive(Clone, Serialize)]
 struct CursorPos {
     x: f64,
@@ -37,7 +35,7 @@ impl Default for Shortcuts {
     }
 }
 
-/// Persisted user preferences (anchor, physics, skin and shortcuts).
+/// Persisted user preferences.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]
 struct Settings {
@@ -52,6 +50,11 @@ struct Settings {
     skin: String,
     custom_skin: Option<String>,
     shortcuts: Shortcuts,
+    ball_count: u32,
+    sound_volume: f64,
+    sound_muted: bool,
+    particles: bool,
+    zen: bool,
 }
 
 impl Default for Settings {
@@ -68,19 +71,37 @@ impl Default for Settings {
             skin: "classic".into(),
             custom_skin: None,
             shortcuts: Shortcuts::default(),
+            ball_count: 1,
+            sound_volume: 0.5,
+            sound_muted: false,
+            particles: true,
+            zen: false,
         }
     }
 }
 
-fn settings_path(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+/// Usage statistics.
+#[derive(Clone, Serialize, Deserialize, Default)]
+#[serde(default)]
+struct Stats {
+    time_seconds: f64,
+    throws: u64,
+    bounces: u64,
+    cuts: u64,
+    max_speed: f64,
+}
+
+fn config_file(app: &tauri::AppHandle, name: &str) -> Result<std::path::PathBuf, String> {
     let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
     std::fs::create_dir_all(&dir).ok();
-    Ok(dir.join("settings.json"))
+    Ok(dir.join(name))
 }
 
 #[tauri::command]
 fn load_settings(app: tauri::AppHandle) -> Settings {
-    match settings_path(&app).and_then(|p| std::fs::read_to_string(p).map_err(|e| e.to_string())) {
+    match config_file(&app, "settings.json")
+        .and_then(|p| std::fs::read_to_string(p).map_err(|e| e.to_string()))
+    {
         Ok(contents) => serde_json::from_str(&contents).unwrap_or_default(),
         Err(_) => Settings::default(),
     }
@@ -88,9 +109,42 @@ fn load_settings(app: tauri::AppHandle) -> Settings {
 
 #[tauri::command]
 fn save_settings(app: tauri::AppHandle, settings: Settings) -> Result<(), String> {
-    let path = settings_path(&app)?;
+    let path = config_file(&app, "settings.json")?;
     let json = serde_json::to_string_pretty(&settings).map_err(|e| e.to_string())?;
     std::fs::write(path, json).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn load_stats(app: tauri::AppHandle) -> Stats {
+    match config_file(&app, "stats.json")
+        .and_then(|p| std::fs::read_to_string(p).map_err(|e| e.to_string()))
+    {
+        Ok(contents) => serde_json::from_str(&contents).unwrap_or_default(),
+        Err(_) => Stats::default(),
+    }
+}
+
+#[tauri::command]
+fn save_stats(app: tauri::AppHandle, stats: Stats) -> Result<(), String> {
+    let path = config_file(&app, "stats.json")?;
+    let json = serde_json::to_string_pretty(&stats).map_err(|e| e.to_string())?;
+    std::fs::write(path, json).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn save_gif(app: tauri::AppHandle, bytes: Vec<u8>) -> Result<String, String> {
+    let dir = app
+        .path()
+        .download_dir()
+        .or_else(|_| app.path().home_dir())
+        .map_err(|e| e.to_string())?;
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let path = dir.join(format!("winfidget-{}.gif", stamp));
+    std::fs::write(&path, &bytes).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().to_string())
 }
 
 #[tauri::command]
@@ -116,8 +170,6 @@ fn toggle_visibility(app: &tauri::AppHandle) {
     }
 }
 
-/// Run an action triggered by a global shortcut. Window-affecting actions are
-/// handled here; physics actions are forwarded to the overlay as events.
 fn do_action(app: &tauri::AppHandle, action: &str) {
     match action {
         "toggle" => toggle_visibility(app),
@@ -165,6 +217,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             load_settings,
             save_settings,
+            load_stats,
+            save_stats,
+            save_gif,
             apply_shortcuts,
             open_settings
         ])
@@ -175,6 +230,8 @@ pub fn run() {
             let toggle = MenuItem::with_id(app, "toggle", "Mostrar / Ocultar", true, None::<&str>)?;
             let settings_item =
                 MenuItem::with_id(app, "settings", "Abrir configuración", true, None::<&str>)?;
+            let zen = MenuItem::with_id(app, "zen", "Modo Zen", true, None::<&str>)?;
+            let record = MenuItem::with_id(app, "record", "Grabar GIF (3s)", true, None::<&str>)?;
             let mode_floating =
                 MenuItem::with_id(app, "mode_floating", "Modo anclaje: Flotante", true, None::<&str>)?;
             let mode_taskbar =
@@ -187,6 +244,9 @@ pub fn run() {
                 &[
                     &toggle,
                     &settings_item,
+                    &PredefinedMenuItem::separator(app)?,
+                    &zen,
+                    &record,
                     &PredefinedMenuItem::separator(app)?,
                     &mode_floating,
                     &mode_taskbar,
@@ -205,6 +265,12 @@ pub fn run() {
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "toggle" => toggle_visibility(app),
                     "settings" => open_settings(app.clone()),
+                    "zen" => {
+                        let _ = app.emit("toggle-zen", ());
+                    }
+                    "record" => {
+                        let _ = app.emit("record-gif", ());
+                    }
                     "mode_floating" => {
                         let _ = app.emit("set-anchor-mode", "floating");
                     }
@@ -230,11 +296,9 @@ pub fn run() {
                 });
             }
 
-            // Register global shortcuts from saved settings.
             let settings = load_settings(app.handle().clone());
             register_shortcuts(app.handle(), &settings.shortcuts);
 
-            // --- Click-through cursor polling (see frontend main.js) ---
             std::thread::spawn(move || loop {
                 if let Ok(pos) = handle.cursor_position() {
                     let _ = handle.emit("cursor-pos", CursorPos { x: pos.x, y: pos.y });

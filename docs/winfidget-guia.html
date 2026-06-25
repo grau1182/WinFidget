@@ -129,7 +129,11 @@
         color: #1e5a96;
       }
       .tag-f4 {
-        background: #1f9d55;
+        background: #cdeccd;
+        color: #1f6b3a;
+      }
+      .tag-f5 {
+        background: #7a3df0;
         color: #fff;
       }
       .tag-soon {
@@ -180,7 +184,8 @@
     <p class="legend">
       <span class="tag tag-f12">FASES 1-2</span> base del MVP &nbsp;
       <span class="tag tag-f3">FASE 3</span> integración con el sistema &nbsp;
-      <span class="tag tag-f4">FASE 4</span> personalización (lo más reciente)
+      <span class="tag tag-f4">FASE 4</span> personalización &nbsp;
+      <span class="tag tag-f5">FASE 5</span> diversión y extras (lo más reciente)
       &nbsp; <span class="tag tag-soon">PRÓXIMO</span> planificado, aún no
       implementado
     </p>
@@ -279,6 +284,38 @@
       </li>
     </ul>
 
+    <h3>Diversión y extras <span class="tag tag-f5">FASE 5</span></h3>
+    <ul>
+      <li>
+        <span class="tag tag-f5">FASE 5</span> <strong>Multi-bola (1 a 3)</strong>:
+        cada bola con su propia cuerda y skin, con
+        <strong>colisiones entre bolas</strong>.
+      </li>
+      <li>
+        <span class="tag tag-f5">FASE 5</span> <strong>Partículas</strong>:
+        chispas al rebotar/chocar y <strong>estela</strong> de movimiento.
+      </li>
+      <li>
+        <span class="tag tag-f5">FASE 5</span> <strong>Sonidos sintetizados</strong>
+        (rebote, choque, corte y whoosh al lanzar) con volumen y silencio. No
+        incluye archivos de audio: se generan con Web Audio.
+      </li>
+      <li>
+        <span class="tag tag-f5">FASE 5</span> <strong>Modo Zen</strong>: oscurece
+        el fondo, ralentiza la física y captura toda la pantalla para una pausa
+        relajante. Se sale con <code>Esc</code> o desde la bandeja.
+      </li>
+      <li>
+        <span class="tag tag-f5">FASE 5</span> <strong>Estadísticas de uso</strong>
+        (tiempo, lanzamientos, rebotes, cortes y velocidad máxima), guardadas en
+        <code>stats.json</code> y visibles en el panel.
+      </li>
+      <li>
+        <span class="tag tag-f5">FASE 5</span> <strong>Exportar GIF</strong>:
+        graba 3 s de animación y guarda un GIF en la carpeta de Descargas.
+      </li>
+    </ul>
+
     <h2>3. Controles</h2>
 
     <h3>Con el ratón</h3>
@@ -340,6 +377,16 @@
           <td><span class="tag tag-f4">FASE 4</span></td>
         </tr>
         <tr>
+          <td>Modo Zen</td>
+          <td>Activa/desactiva el modo relajación a pantalla completa</td>
+          <td><span class="tag tag-f5">FASE 5</span></td>
+        </tr>
+        <tr>
+          <td>Grabar GIF (3s)</td>
+          <td>Graba un clip y lo guarda como GIF en Descargas</td>
+          <td><span class="tag tag-f5">FASE 5</span></td>
+        </tr>
+        <tr>
           <td>Modo anclaje: Flotante / Taskbar</td>
           <td>Cambia el modo de anclaje</td>
           <td><span class="tag tag-f3">FASE 3</span></td>
@@ -390,6 +437,12 @@
         <tr><td>Rigidez cuerda</td><td>Cuánto se estira la cuerda</td></tr>
         <tr><td>Anclaje</td><td>Alterna entre Flotante y Taskbar</td></tr>
         <tr><td>Skin</td><td>Selección entre 10 skins o carga de una PNG propia</td></tr>
+        <tr><td>Número de bolas <span class="tag tag-f5">FASE 5</span></td><td>De 1 a 3 bolas con colisiones entre ellas</td></tr>
+        <tr><td>Partículas <span class="tag tag-f5">FASE 5</span></td><td>Activa/desactiva chispas y estela</td></tr>
+        <tr><td>Modo Zen <span class="tag tag-f5">FASE 5</span></td><td>Fondo oscuro y física lenta</td></tr>
+        <tr><td>Sonido <span class="tag tag-f5">FASE 5</span></td><td>Volumen y silencio de los efectos</td></tr>
+        <tr><td>Grabar GIF <span class="tag tag-f5">FASE 5</span></td><td>Botón para exportar un clip a Descargas</td></tr>
+        <tr><td>Estadísticas <span class="tag tag-f5">FASE 5</span></td><td>Resumen de uso (solo lectura)</td></tr>
         <tr><td>Atajos</td><td>Edición de los atajos globales</td></tr>
       </tbody>
     </table>
@@ -397,21 +450,12 @@
     <h2>4. Próximas funcionalidades (planificadas)</h2>
     <ul>
       <li>
-        <span class="tag tag-soon">PRÓXIMO</span> Modo
-        <strong>multi-bola</strong> con colisiones entre bolas.
-      </li>
-      <li>
-        <span class="tag tag-soon">PRÓXIMO</span> Efectos de
-        <strong>partículas</strong> (rebote, estela) y <strong>sonidos</strong>
-        opcionales.
-      </li>
-      <li>
-        <span class="tag tag-soon">PRÓXIMO</span> Modo <strong>Zen</strong>,
-        <strong>estadísticas</strong> de uso y exportar <strong>GIF</strong>.
-      </li>
-      <li>
         <span class="tag tag-soon">PRÓXIMO</span> Detección real de la barra de
         tareas e <strong>inicio con Windows</strong>.
+      </li>
+      <li>
+        <span class="tag tag-soon">PRÓXIMO</span> Más skins y <strong>temas</strong>,
+        y posibles <strong>retos/logros</strong> ligados a las estadísticas.
       </li>
     </ul>
 
@@ -424,7 +468,8 @@
 
     <div class="footer">
       WinFidget &middot; Documento generado automáticamente &middot; Estado:
-      Fases 1-2 (MVP) + Fase 3 (sistema) + Fase 4 (personalización).
+      Fases 1-2 (MVP) + Fase 3 (sistema) + Fase 4 (personalización) + Fase 5
+      (diversión y extras).
     </div>
   </body>
 </html>

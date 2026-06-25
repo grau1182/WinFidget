@@ -60,6 +60,43 @@
       </section>
 
       <section>
+        <h2>Escena y efectos</h2>
+        <label class="row">
+          <span>Número de bolas</span>
+          <input id="ball_count" type="range" min="1" max="3" step="1" />
+          <output id="ball_count-out"></output>
+        </label>
+        <label class="check">
+          <input id="particles" type="checkbox" />
+          <span>Partículas (chispas y estela)</span>
+        </label>
+        <label class="check">
+          <input id="zen" type="checkbox" />
+          <span>Modo Zen (fondo oscuro, física lenta)</span>
+        </label>
+        <button id="record-gif" class="primary">Grabar GIF (3s)</button>
+        <p class="status" id="gif-status"></p>
+      </section>
+
+      <section>
+        <h2>Sonido</h2>
+        <label class="row">
+          <span>Volumen</span>
+          <input id="sound_volume" type="range" min="0" max="100" step="1" />
+          <output id="sound_volume-out"></output>
+        </label>
+        <label class="check">
+          <input id="sound_muted" type="checkbox" />
+          <span>Silenciar</span>
+        </label>
+      </section>
+
+      <section>
+        <h2>Estadísticas</h2>
+        <div class="stats" id="stats"></div>
+      </section>
+
+      <section>
         <h2>Atajos de teclado (globales)</h2>
         <p class="hint">
           Formato: <code>CmdOrCtrl+Shift+F</code>. Edita y pulsa Aplicar.

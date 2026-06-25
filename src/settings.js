@@ -82,6 +82,49 @@ bindSlider("bounce", (v) => `${v}%`, (v) => emitConfig({ bounce: v / 100 }));
 bindSlider("friction", (v) => `${v}%`, (v) => emitConfig({ drag: frictionToDrag(v) }));
 bindSlider("rope_length", (v) => `${v}px`, (v) => emitConfig({ rope_length: v }));
 bindSlider("rope_stiffness", (v) => `${v}%`, (v) => emitConfig({ rope_stiffness: v / 100 }));
+bindSlider("ball_count", (v) => String(v), (v) => emitConfig({ ball_count: v }));
+bindSlider("sound_volume", (v) => `${v}%`, (v) => emitConfig({ sound_volume: v / 100 }));
+
+// --- Checkboxes ---
+$("particles").addEventListener("change", (e) => emitConfig({ particles: e.target.checked }));
+$("zen").addEventListener("change", (e) => emitConfig({ zen: e.target.checked }));
+$("sound_muted").addEventListener("change", (e) => emitConfig({ sound_muted: e.target.checked }));
+
+// --- Record GIF ---
+$("record-gif").addEventListener("click", () => {
+  if (!TAURI) return;
+  TAURI.event.emit("record-gif", {}).catch(() => {});
+  const s = $("gif-status");
+  s.textContent = "Grabando 3s... el GIF se guardará en Descargas.";
+  s.className = "status ok";
+});
+
+// --- Stats ---
+function renderStats(st) {
+  const fmtTime = (s) => {
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return `${m}m ${sec}s`;
+  };
+  const rows = [
+    ["Tiempo fidgeteando", fmtTime(st.time_seconds || 0)],
+    ["Lanzamientos", st.throws || 0],
+    ["Rebotes", st.bounces || 0],
+    ["Cortes", st.cuts || 0],
+    ["Velocidad máx.", `${Math.round(st.max_speed || 0)} px/s`],
+  ];
+  $("stats").innerHTML = rows
+    .map(([k, v]) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`)
+    .join("");
+}
+
+async function loadStatsView() {
+  if (!TAURI) return;
+  try {
+    const st = await TAURI.core.invoke("load_stats");
+    if (st) renderStats(st);
+  } catch (_) {}
+}
 
 // --- Shortcuts ---
 $("apply-shortcuts").addEventListener("click", async () => {
@@ -122,6 +165,16 @@ function populate(cfg) {
   $("rope_stiffness").value = Math.round(cfg.rope_stiffness * 100);
   $("rope_stiffness-out").textContent = `${Math.round(cfg.rope_stiffness * 100)}%`;
 
+  $("ball_count").value = cfg.ball_count ?? 1;
+  $("ball_count-out").textContent = String(cfg.ball_count ?? 1);
+
+  $("sound_volume").value = Math.round((cfg.sound_volume ?? 0.5) * 100);
+  $("sound_volume-out").textContent = `${Math.round((cfg.sound_volume ?? 0.5) * 100)}%`;
+
+  $("particles").checked = cfg.particles !== false;
+  $("zen").checked = !!cfg.zen;
+  $("sound_muted").checked = !!cfg.sound_muted;
+
   setActiveAnchor(cfg.anchor_mode);
   setActiveSkin(cfg.skin);
 
@@ -138,6 +191,7 @@ async function load() {
     const cfg = await TAURI.core.invoke("load_settings");
     if (cfg) populate(cfg);
   } catch (_) {}
+  loadStatsView();
 }
 
 if (TAURI) {
