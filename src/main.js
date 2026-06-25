@@ -29,6 +29,7 @@ const config = {
   drag: 0.992,
   rope_length: 264,
   rope_stiffness: 0.9,
+  throw_power: 1,
   skin: "classic",
   custom_skin: null,
   shortcuts: {},
@@ -439,8 +440,8 @@ function endDrag(e) {
     } else {
       // Drag release: launch with the measured pointer velocity. (The Verlet
       // velocity is unreliable here because the ball is pinned while dragged.)
-      let vx = throwVel.x;
-      let vy = throwVel.y;
+      let vx = throwVel.x * config.throw_power;
+      let vy = throwVel.y * config.throw_power;
       // If the pointer was held still just before releasing, don't launch.
       if (!lastMove || performance.now() - lastMove.t > STALE_MS) {
         vx = 0;

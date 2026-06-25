@@ -80,6 +80,7 @@ function bindSlider(id, format, onInput) {
 bindSlider("gravity", (v) => String(v), (v) => emitConfig({ gravity: v }));
 bindSlider("bounce", (v) => `${v}%`, (v) => emitConfig({ bounce: v / 100 }));
 bindSlider("friction", (v) => `${v}%`, (v) => emitConfig({ drag: frictionToDrag(v) }));
+bindSlider("throw_power", (v) => `${v}%`, (v) => emitConfig({ throw_power: v / 100 }));
 bindSlider("rope_length", (v) => `${v}px`, (v) => emitConfig({ rope_length: v }));
 bindSlider("rope_stiffness", (v) => `${v}%`, (v) => emitConfig({ rope_stiffness: v / 100 }));
 bindSlider("ball_count", (v) => String(v), (v) => emitConfig({ ball_count: v }));
@@ -165,6 +166,10 @@ function populate(cfg) {
 
   $("rope_stiffness").value = Math.round(cfg.rope_stiffness * 100);
   $("rope_stiffness-out").textContent = `${Math.round(cfg.rope_stiffness * 100)}%`;
+
+  const tp = Math.round((cfg.throw_power ?? 1) * 100);
+  $("throw_power").value = tp;
+  $("throw_power-out").textContent = `${tp}%`;
 
   $("ball_count").value = cfg.ball_count ?? 1;
   $("ball_count-out").textContent = String(cfg.ball_count ?? 1);
